@@ -1,82 +1,85 @@
 interface NeuralBrainLogoProps {
   size?: number;
-  variant?: 'brand' | 'hero';
+  variant?: 'brand' | 'hero' | 'icon' | 'wordmark' | 'loading';
+  tone?: 'color' | 'white';
+  className?: string;
 }
 
 export default function NeuralBrainLogo({
   size = 34,
   variant = 'brand',
+  tone = 'color',
+  className,
 }: NeuralBrainLogoProps) {
+  const iconOnly =
+    variant === 'icon' ||
+    variant === 'brand' ||
+    variant === 'hero' ||
+    variant === 'loading';
+  const classes = [
+    'neural-brain-svg',
+    `neural-brain-svg--${variant}`,
+    `neural-brain-svg--${tone}`,
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
     <svg
-      className={`neural-brain-svg neural-brain-svg--${variant}`}
-      width={size}
+      className={classes}
+      width={iconOnly ? size : size * 3.2}
       height={size}
-      viewBox="0 0 100 100"
+      viewBox={iconOnly ? '0 0 100 100' : '0 0 320 100'}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      aria-label="InferScope neural brain circuit logo"
+      aria-label="InferScope logo"
     >
-      <defs>
-        <filter id="brain-cyan-glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="2.2" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
+      <g className="brain-shell">
+        <path d="M47 22C43 16 37 13 31 14C24 14 19 19 18 26C11 29 9 36 12 42C7 48 9 56 14 60C12 68 17 75 24 77C27 84 34 87 41 83C45 81 47 77 48 73" />
+        <path d="M47 22C51 17 57 15 62 17C68 19 71 24 70 30C76 32 79 38 76 44C81 49 80 57 75 61C77 68 73 74 67 76C64 82 57 84 51 81C48 79 47 76 48 73" />
+      </g>
 
-      {/* Geometric brain silhouette */}
-      <path
-        className="brain-shell"
-        d="M49 8 L31 19 V34 L15 43 V63 L31 72 V85 L49 94 L63 86 V19 Z"
-      />
-
-      {/* Internal neural folds */}
       <g className="brain-folds">
-        <path d="M31 19 V36 L43 44 L53 37 V25" />
-        <path d="M15 43 L31 51 L43 44" />
-        <path d="M31 51 V72" />
-        <path d="M31 51 L41 58 L34 64" />
-        <path d="M31 72 L48 62 L63 52" />
+        <path d="M18 32C24 29 29 31 32 35C34 38 33 42 30 44" />
+        <path d="M13 48C19 45 26 46 30 50C33 53 32 57 29 60" />
+        <path d="M22 69C27 65 34 65 38 69C40 71 40 75 38 78" />
+        <path d="M33 18C36 24 36 29 33 34" />
+        <path d="M49 23C44 27 43 33 47 37C50 40 50 44 47 47" />
+        <path d="M50 51C55 47 62 47 67 51C70 54 69 59 65 62" />
+        <path d="M50 68C55 65 61 66 64 70" />
       </g>
 
-      {/* Electronic circuit branches */}
       <g className="brain-circuits">
-        <path d="M63 34 H79 V16" />
-        <path d="M63 49 H88" />
-        <path d="M63 64 H79 V79" />
-        <path d="M63 76 H70 V89" />
+        <path d="M69 31H78L85 24H92" />
+        <path d="M75 43H83L90 36H95" />
+        <path d="M77 54H86L92 60H94" />
+        <path d="M70 68H80L87 76H94" />
       </g>
 
-      {/* Circuit endpoints */}
-      <g className="brain-terminals" filter="url(#brain-cyan-glow)">
-        <circle className="brain-terminal terminal-one" cx="79" cy="13" r="6" />
-        <circle className="brain-terminal terminal-two" cx="91" cy="49" r="6" />
-        <circle className="brain-terminal terminal-three" cx="79" cy="82" r="6" />
-        <circle className="brain-terminal terminal-four" cx="70" cy="92" r="5" />
-      </g>
-
-      {/* Active neural points */}
       <g className="brain-neurons">
-        <circle cx="31" cy="19" r="2.2" />
-        <circle cx="31" cy="36" r="2" />
-        <circle cx="43" cy="44" r="2.5" />
-        <circle cx="31" cy="51" r="2.2" />
-        <circle cx="31" cy="72" r="2" />
-        <circle cx="48" cy="62" r="2.5" />
-        <circle cx="63" cy="49" r="2" />
+        <circle cx="18" cy="32" r="1.7" />
+        <circle cx="13" cy="48" r="1.7" />
+        <circle cx="22" cy="69" r="1.7" />
+        <circle cx="33" cy="18" r="1.7" />
+        <circle cx="49" cy="23" r="1.7" />
+        <circle cx="50" cy="51" r="1.7" />
+        <circle cx="50" cy="68" r="1.7" />
       </g>
 
-      {/* Traveling electrical signal */}
-      <g className="brain-signal-group" filter="url(#brain-cyan-glow)">
-        <path className="brain-signal signal-one" d="M63 34 H79 V16" />
-        <path className="brain-signal signal-two" d="M63 49 H88" />
-        <path className="brain-signal signal-three" d="M63 64 H79 V79" />
-        <path className="brain-signal signal-four" d="M63 76 H70 V89" />
+      <g className="brain-terminals">
+        <circle className="terminal-one" cx="92" cy="24" r="4" />
+        <circle className="terminal-two" cx="95" cy="36" r="2.5" />
+        <circle className="terminal-three" cx="94" cy="60" r="3" />
+        <circle className="terminal-four" cx="94" cy="76" r="4" />
       </g>
+
+      {!iconOnly && (
+        <text className="logo-wordmark" x="115" y="62">
+          Infer<tspan className="logo-wordmark-accent">Scope</tspan>
+        </text>
+      )}
     </svg>
   );
 }

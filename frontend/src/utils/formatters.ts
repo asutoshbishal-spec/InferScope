@@ -11,7 +11,7 @@ export const formatNumber = (num: number): string => {
 };
 
 export const formatLatency = (ms: number | null): string => {
-  if (ms === null) return 'N/A';
+  if (ms === null || !Number.isFinite(ms) || ms < 0) return 'N/A';
   if (ms >= 1000) {
     return `${(ms / 1000).toFixed(2)}s`;
   }
@@ -50,12 +50,15 @@ export const calculateStats = (requests: InferenceRequest[]) => {
   const failedRequests = requests.filter((r) => r.status === 'failed').length;
   
   const latencies = requests
-    .filter((r) => r.total_latency_ms !== null)
-    .map((r) => r.total_latency_ms);
+    .map((r) => r.total_latency_ms)
+    .filter(
+      (latency): latency is number =>
+        latency !== null && Number.isFinite(latency) && latency >= 0,
+    );
   const averageLatency =
     latencies.length > 0
-      ? latencies.reduce((sum, lat) => sum + (lat || 0), 0) / latencies.length
-      : 0;
+      ? latencies.reduce((sum, latency) => sum + latency, 0) / latencies.length
+      : null;
 
   const totalInputTokens = requests.reduce((sum, r) => sum + r.input_tokens, 0);
   const totalOutputTokens = requests.reduce((sum, r) => sum + r.output_tokens, 0);

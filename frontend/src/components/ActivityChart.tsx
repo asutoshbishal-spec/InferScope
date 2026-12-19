@@ -13,16 +13,22 @@ interface ActivityChartProps {
     time: string;
     requests: number;
   }>;
+  loading?: boolean;
+  error?: string | null;
 }
 
-export default function ActivityChart({ data }: ActivityChartProps) {
+export default function ActivityChart({
+  data,
+  loading = false,
+  error = null,
+}: ActivityChartProps) {
   return (
     <section className="dashboard-panel activity-panel">
       <div className="section-heading">
         <div>
-          <h3 className="panel-heading">RECENT INFERENCE ACTIVITY</h3>
+          <h3 className="panel-heading">RECORDED INFERENCE ACTIVITY</h3>
           <p className="panel-subtitle">
-            Request records returned by the backend, in chronological order.
+            Latest 20 loaded records in chronological order, from a maximum of 100.
           </p>
         </div>
         <span className="simulation-label" style={{ borderColor: 'rgba(49,216,242,.2)', color: '#65dcec' }}>
@@ -30,7 +36,11 @@ export default function ActivityChart({ data }: ActivityChartProps) {
         </span>
       </div>
 
-      {data.length === 0 ? (
+      {loading ? (
+        <div className="table-empty">Loading recorded inference activity...</div>
+      ) : error ? (
+        <div className="table-empty">Recorded inference activity could not be loaded.</div>
+      ) : data.length === 0 ? (
         <div className="table-empty">No inference activity is available yet.</div>
       ) : (
         <div className="activity-chart">

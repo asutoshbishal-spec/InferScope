@@ -1322,6 +1322,431 @@ button:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Start Page Styles */
+
+.start-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(13, 76, 112, 0.2), transparent 50%),
+    radial-gradient(ellipse at 20% 80%, rgba(15, 57, 89, 0.15), transparent 40%),
+    radial-gradient(ellipse at 80% 80%, rgba(15, 57, 89, 0.15), transparent 40%),
+    var(--bg-main);
+  padding: 40px 20px;
+  margin-left: 254px;
+}
+
+.start-page-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  max-width: 1200px;
+  width: 100%;
+  align-items: center;
+}
+
+.start-page-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.neural-brain-hero {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+}
+
+.start-page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.start-page-branding {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.start-page-logo {
+  margin-bottom: 8px;
+}
+
+.start-page-title {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  background: linear-gradient(135deg, #e4f3ff 0%, #38cce8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.start-page-tagline {
+  margin: 0;
+  color: #38cce8;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.start-page-description {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 500px;
+}
+
+.start-page-actions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.start-page-primary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border: 1px solid rgba(49, 216, 242, 0.4);
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(49, 216, 242, 0.15), rgba(0, 102, 204, 0.1));
+  color: #e4f3ff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+.start-page-primary:hover {
+  border-color: rgba(49, 216, 242, 0.7);
+  background: linear-gradient(135deg, rgba(49, 216, 242, 0.25), rgba(0, 102, 204, 0.18));
+  box-shadow: 0 0 24px rgba(49, 216, 242, 0.25);
+  transform: translateY(-1px);
+}
+
+.start-page-secondary {
+  padding: 14px 24px;
+  border: 1px solid rgba(92, 153, 190, 0.3);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+.start-page-secondary:hover {
+  border-color: rgba(92, 153, 190, 0.5);
+  color: var(--text-primary);
+  background: rgba(92, 153, 190, 0.08);
+}
+
+.start-page-features {
+  display: grid;
+  gap: 20px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.feature-label {
+  display: block;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.feature-desc {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Animation Keyframes */
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    opacity: 0.08;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.15;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes pathIlluminate {
+  0% {
+    stroke-dasharray: 0 100;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dasharray: 100 0;
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes nodePulse {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes terminalPulse {
+  0%, 100% {
+    opacity: 0.5;
+    stroke-width: 2;
+  }
+  50% {
+    opacity: 1;
+    stroke-width: 3;
+  }
+}
+
+@keyframes chipLight {
+  0%, 100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes circuitPulse {
+  0% {
+    stroke-dasharray: 0 100;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dasharray: 100 0;
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes energyFlow {
+  0% {
+    stroke-dasharray: 0 50;
+    stroke-dashoffset: 0;
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dasharray: 50 0;
+    stroke-dashoffset: -50;
+    opacity: 0.4;
+  }
+}
+
+@keyframes particleFloat {
+  0%, 100% {
+    transform: translate(0, 0);
+    opacity: 0.6;
+  }
+  25% {
+    transform: translate(10px, -15px);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(5px, -25px);
+    opacity: 0.8;
+  }
+  75% {
+    transform: translate(-5px, -15px);
+    opacity: 1;
+  }
+}
+
+/* Animation Classes */
+
+.brain-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.glow-pulse {
+  animation: glowPulse 4s ease-in-out infinite;
+}
+
+.path-animate {
+  stroke-dasharray: 100;
+  animation: pathIlluminate 3s ease-in-out infinite;
+}
+
+.path-1 { animation-delay: 0s; }
+.path-2 { animation-delay: 0.5s; }
+.path-3 { animation-delay: 1s; }
+.path-4 { animation-delay: 1.5s; }
+.path-5 { animation-delay: 2s; }
+.path-6 { animation-delay: 2.5s; }
+
+.node-pulse {
+  transform-origin: center;
+  animation: nodePulse 2s ease-in-out infinite;
+}
+
+.node-1 { animation-delay: 0s; }
+.node-2 { animation-delay: 0.3s; }
+.node-3 { animation-delay: 0.6s; }
+.node-4 { animation-delay: 0.9s; }
+.node-5 { animation-delay: 1.2s; }
+.node-6 { animation-delay: 1.5s; }
+.node-7 { animation-delay: 1.8s; }
+.node-8 { animation-delay: 2.1s; }
+
+.terminal-pulse {
+  animation: terminalPulse 2s ease-in-out infinite;
+}
+
+.terminal-1 { animation-delay: 0s; }
+.terminal-2 { animation-delay: 0.5s; }
+.terminal-3 { animation-delay: 1s; }
+
+.chip-light {
+  animation: chipLight 1.5s ease-in-out infinite;
+}
+
+.chip-light-1 { animation-delay: 0s; }
+.chip-light-2 { animation-delay: 0.2s; }
+.chip-light-3 { animation-delay: 0.4s; }
+.chip-light-4 { animation-delay: 0.6s; }
+
+.circuit-pulse {
+  stroke-dasharray: 100;
+  animation: circuitPulse 2.5s ease-in-out infinite;
+}
+
+.circuit-1 { animation-delay: 0s; }
+.circuit-2 { animation-delay: 0.5s; }
+.circuit-3 { animation-delay: 1s; }
+.circuit-4 { animation-delay: 1.5s; }
+
+.energy-flow {
+  stroke-dasharray: 50;
+  animation: energyFlow 2s ease-in-out infinite;
+}
+
+.energy-1 { animation-delay: 0s; }
+.energy-2 { animation-delay: 0.3s; }
+.energy-3 { animation-delay: 0.6s; }
+
+.particle {
+  animation: particleFloat 8s ease-in-out infinite;
+}
+
+.particle-1 { animation-delay: 0s; }
+.particle-2 { animation-delay: 1s; }
+.particle-3 { animation-delay: 2s; }
+.particle-4 { animation-delay: 3s; }
+.particle-5 { animation-delay: 4s; }
+.particle-6 { animation-delay: 5s; }
+.particle-7 { animation-delay: 6s; }
+.particle-8 { animation-delay: 7s; }
+
+/* Responsive Design */
+
+@media (max-width: 850px) {
+  .start-page {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 1024px) {
+  .start-page-container {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    text-align: center;
+  }
+
+  .start-page-content {
+    align-items: center;
+  }
+
+  .start-page-actions {
+    justify-content: center;
+  }
+
+  .start-page-features {
+    justify-content: center;
+  }
+
+  .start-page-title {
+    font-size: 36px;
+  }
+}
+
+@media (max-width: 600px) {
+  .start-page {
+    padding: 24px 16px;
+  }
+
+  .start-page-container {
+    gap: 32px;
+  }
+
+  .neural-brain-hero {
+    max-width: 320px;
+  }
+
+  .start-page-title {
+    font-size: 28px;
+  }
+
+  .start-page-description {
+    font-size: 14px;
+  }
+
+  .start-page-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .start-page-primary,
+  .start-page-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .start-page-features {
+    grid-template-columns: 1fr;
+  }
+}
 /* Animated InferScope neural brain logo */
 
 .brand-mark svg {
@@ -1707,4 +2132,1025 @@ button:focus-visible {
 
 .neural-brain-svg--brand .brain-signal-group {
   display: none;
+}
+
+/* InferScope landing experience */
+
+.start-page {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow: hidden;
+  margin: 0;
+  padding: 0 clamp(22px, 6.5vw, 104px) 28px;
+  background:
+    radial-gradient(ellipse at 75% 42%, rgba(12, 87, 124, 0.2), transparent 36%),
+    radial-gradient(ellipse at 14% 92%, rgba(11, 57, 91, 0.18), transparent 32%),
+    linear-gradient(115deg, #06111d 0%, #071522 54%, #06111d 100%);
+}
+
+.start-page::before {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(67, 151, 185, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(67, 151, 185, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  content: "";
+  mask-image: linear-gradient(90deg, transparent, #000 48%, #000 90%, transparent);
+  pointer-events: none;
+}
+
+.landing-header,
+.landing-hero,
+.landing-capabilities {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 1320px);
+  margin-inline: auto;
+}
+
+.landing-header {
+  display: flex;
+  min-height: 86px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(115, 177, 205, 0.12);
+}
+
+.neural-brain-svg--wordmark {
+  color: #43dcef;
+  overflow: visible;
+}
+
+.neural-brain-svg--wordmark .brain-shell,
+.neural-brain-svg--wordmark .brain-folds,
+.neural-brain-svg--wordmark .brain-circuits {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.neural-brain-svg--wordmark .brain-neurons {
+  fill: currentColor;
+}
+
+.logo-wordmark {
+  fill: #edf8ff;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-size: 31px;
+  font-weight: 720;
+  letter-spacing: -0.045em;
+}
+
+.logo-wordmark-accent {
+  fill: #43dcef;
+}
+
+.neural-brain-svg--white .brain-shell,
+.neural-brain-svg--white .brain-folds,
+.neural-brain-svg--white .brain-circuits,
+.neural-brain-svg--white .brain-neurons {
+  color: #fff;
+  stroke: #fff;
+  fill: currentColor;
+}
+
+.neural-brain-svg--white .brain-terminals circle {
+  fill: #071522;
+  stroke: #fff;
+}
+
+.neural-brain-svg--white .logo-wordmark,
+.neural-brain-svg--white .logo-wordmark-accent {
+  fill: #fff;
+}
+
+@media (max-width: 340px) {
+  html,
+  body {
+    min-width: 0;
+  }
+}
+
+.landing-header-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #849eb1;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.landing-status-dot,
+.landing-chip-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4bdcb7;
+  box-shadow: 0 0 12px rgba(75, 220, 183, 0.7);
+}
+
+.landing-hero {
+  display: grid;
+  min-height: min(700px, calc(100svh - 210px));
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 76px);
+  padding-block: 34px 30px;
+}
+
+.landing-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 610px;
+}
+
+.landing-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 0 23px;
+  color: #72a8c1;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.19em;
+}
+
+.landing-eyebrow-line {
+  width: 24px;
+  height: 1px;
+  background: #3bd2e7;
+  box-shadow: 0 0 10px rgba(59, 210, 231, 0.7);
+}
+
+.landing-copy h1 {
+  max-width: 610px;
+  margin: 0;
+  color: #eaf5ff;
+  font-size: clamp(46px, 5.1vw, 72px);
+  font-weight: 650;
+  letter-spacing: -0.063em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.landing-tagline {
+  margin: 23px 0 0;
+  color: #63d8eb;
+  font-size: clamp(13px, 1.3vw, 16px);
+  font-weight: 650;
+  letter-spacing: 0.09em;
+}
+
+.landing-description {
+  max-width: 470px;
+  margin: 15px 0 0;
+  color: #9ab0c2;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.landing-primary,
+.landing-secondary {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.landing-primary {
+  padding: 0 19px;
+  border: 1px solid rgba(71, 218, 237, 0.55);
+  background: linear-gradient(110deg, #1599b5, #117cad);
+  box-shadow: 0 8px 30px rgba(13, 144, 178, 0.2);
+  color: #f2fdff;
+  cursor: pointer;
+}
+
+.landing-primary:hover {
+  transform: translateY(-2px);
+  border-color: #73edfa;
+  background: linear-gradient(110deg, #1aabc4, #1689bd);
+}
+
+.landing-secondary {
+  padding: 0 15px;
+  border: 1px solid rgba(116, 159, 188, 0.25);
+  color: #b6c8d6;
+}
+
+.landing-secondary:hover {
+  border-color: rgba(68, 210, 232, 0.5);
+  background: rgba(42, 141, 167, 0.08);
+  color: #e9faff;
+}
+
+.landing-proof {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 37px;
+  color: #718b9f;
+  font-size: 11px;
+}
+
+.landing-proof-mark {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 14px;
+}
+
+.landing-proof-mark span {
+  width: 3px;
+  border-radius: 2px;
+  background: #38cce8;
+}
+
+.landing-proof-mark span:nth-child(1) { height: 7px; }
+.landing-proof-mark span:nth-child(2) { height: 12px; }
+.landing-proof-mark span:nth-child(3) { height: 9px; }
+
+.landing-visual {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 560px;
+  place-items: center;
+  isolation: isolate;
+}
+
+.landing-visual-grid {
+  position: absolute;
+  inset: 5% 0 12%;
+  opacity: 0.35;
+  background:
+    linear-gradient(30deg, transparent 49.7%, rgba(49, 184, 217, 0.1) 50%, transparent 50.3%) 0 0 / 100px 72px,
+    linear-gradient(150deg, transparent 49.7%, rgba(49, 184, 217, 0.08) 50%, transparent 50.3%) 0 0 / 100px 72px;
+  mask-image: radial-gradient(ellipse at center, #000 0%, transparent 72%);
+  animation: landingCircuitDrift 30s ease-in-out infinite alternate;
+}
+
+.landing-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(55px);
+  pointer-events: none;
+}
+
+.landing-glow--cyan {
+  top: 20%;
+  left: 30%;
+  width: 220px;
+  height: 230px;
+  background: rgba(23, 182, 214, 0.14);
+  animation: landingGlow 5s ease-in-out infinite;
+}
+
+.landing-glow--blue {
+  right: 6%;
+  bottom: 10%;
+  width: 200px;
+  height: 130px;
+  background: rgba(34, 96, 220, 0.12);
+  animation: landingGlow 6.5s ease-in-out infinite reverse;
+}
+
+.landing-orbit {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  border: 1px solid rgba(91, 200, 224, 0.13);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.landing-orbit--outer {
+  width: min(91%, 500px);
+  aspect-ratio: 1;
+  border-style: dashed;
+  animation: landingOrbit 52s linear infinite;
+}
+
+.landing-orbit--inner {
+  width: min(76%, 410px);
+  aspect-ratio: 1;
+  border-color: rgba(91, 200, 224, 0.11);
+}
+
+.landing-emblem {
+  position: absolute;
+  z-index: 2;
+  top: 8%;
+  left: 50%;
+  display: grid;
+  width: min(100%, 390px);
+  aspect-ratio: 1;
+  place-items: center;
+  transform: translateX(-50%);
+  animation: landingFloat 7s ease-in-out infinite;
+}
+
+.landing-emblem-logo {
+  width: min(100%, 360px);
+  height: auto;
+  color: #55e5f7;
+  filter: drop-shadow(0 0 8px rgba(38, 207, 238, 0.36));
+}
+
+.neural-brain-svg--hero .brain-shell,
+.neural-brain-svg--hero .brain-folds,
+.neural-brain-svg--hero .brain-circuits {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.neural-brain-svg--hero .brain-shell {
+  fill: rgba(20, 157, 195, 0.035);
+}
+
+.neural-brain-svg--hero .brain-circuits path {
+stroke-dasharray: 1 100;
+stroke-dashoffset: 0;
+opacity: 0.42;
+animation: landingPathIlluminate 3.2s ease-in-out infinite;
+}
+
+.neural-brain-svg--hero .brain-circuits path:nth-child(2) { animation-delay: 0.55s; }
+.neural-brain-svg--hero .brain-circuits path:nth-child(3) { animation-delay: 1.1s; }
+.neural-brain-svg--hero .brain-circuits path:nth-child(4) { animation-delay: 1.65s; }
+
+.neural-brain-svg--hero .brain-neurons {
+  fill: #9cf7ff;
+}
+
+.neural-brain-svg--hero .brain-neurons circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: landingNeuron 2.8s ease-in-out infinite;
+}
+
+.neural-brain-svg--hero .brain-neurons circle:nth-child(2n) { animation-delay: 0.65s; }
+.neural-brain-svg--hero .brain-neurons circle:nth-child(3n) { animation-delay: 1.3s; }
+
+.neural-brain-svg--hero .brain-terminals circle {
+  fill: #09263a;
+  stroke: #83f0fc;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: landingTerminal 2.4s ease-in-out infinite;
+}
+
+.neural-brain-svg--hero .brain-terminals .terminal-two { animation-delay: 0.5s; }
+.neural-brain-svg--hero .brain-terminals .terminal-three { animation-delay: 1s; }
+.neural-brain-svg--hero .brain-terminals .terminal-four { animation-delay: 1.5s; }
+.neural-brain-svg--hero .brain-terminals .terminal-one { animation-duration: 2.2s; }
+.neural-brain-svg--hero .brain-terminals .terminal-two { animation-duration: 2.6s; }
+.neural-brain-svg--hero .brain-terminals .terminal-three { animation-duration: 2.9s; }
+.neural-brain-svg--hero .brain-terminals .terminal-four { animation-duration: 2.4s; }
+
+.neural-brain-svg--loading {
+  color: #55e5f7;
+  filter: drop-shadow(0 0 9px rgba(49, 216, 242, 0.36));
+}
+
+.neural-brain-svg--loading .brain-shell,
+.neural-brain-svg--loading .brain-folds,
+.neural-brain-svg--loading .brain-circuits {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.neural-brain-svg--loading .brain-circuits path {
+  stroke-dasharray: 14 9;
+  animation: landingSignal 2.4s linear infinite;
+}
+
+.neural-brain-svg--loading .brain-neurons {
+  fill: #9cf7ff;
+}
+
+.neural-brain-svg--loading .brain-terminals circle {
+  fill: #09263a;
+  stroke: #83f0fc;
+  stroke-width: 3;
+  animation: landingTerminal 1.8s ease-in-out infinite;
+}
+
+.neural-brain-svg--loading .brain-terminals .terminal-two { animation-delay: 0.4s; }
+.neural-brain-svg--loading .brain-terminals .terminal-three { animation-delay: 0.8s; }
+.neural-brain-svg--loading .brain-terminals .terminal-four { animation-delay: 1.2s; }
+
+.landing-energy-beam {
+  position: absolute;
+  z-index: 1;
+  top: 62%;
+  left: 50%;
+  width: 2px;
+  height: 82px;
+  background: linear-gradient(180deg, rgba(79, 235, 250, 0.7), rgba(62, 187, 252, 0.05));
+  box-shadow: 0 0 16px 3px rgba(57, 207, 238, 0.28);
+  transform: translateX(-50%);
+  transform-origin: top;
+  animation: landingBeam 2.8s ease-in-out infinite;
+}
+
+.landing-energy-beam::after {
+  position: absolute;
+  top: -4px;
+  left: -2px;
+  width: 6px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #d5fcff, rgba(89, 217, 251, 0.08));
+  box-shadow: 0 0 12px 3px rgba(90, 225, 246, 0.52);
+  content: "";
+  animation: landingEnergyPulse 2.8s ease-in-out infinite;
+}
+
+.landing-platform {
+  position: absolute;
+  z-index: 2;
+  top: 74%;
+  left: 50%;
+  width: min(66%, 310px);
+  height: 112px;
+  transform: translateX(-50%);
+}
+
+.landing-platform-top {
+  position: relative;
+  display: flex;
+  height: 80px;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  border: 1px solid rgba(78, 201, 230, 0.47);
+  border-radius: 10px;
+  background:
+    linear-gradient(135deg, rgba(27, 74, 100, 0.78), rgba(7, 27, 44, 0.98) 66%),
+    #0a2031;
+  box-shadow:
+    0 0 32px rgba(38, 173, 211, 0.15),
+    inset 0 0 28px rgba(39, 170, 203, 0.08);
+}
+
+.landing-platform-top::before {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(83, 188, 219, 0.12);
+  border-radius: 6px;
+  content: "";
+  pointer-events: none;
+}
+
+.landing-chip {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(90, 225, 241, 0.64);
+  border-radius: 6px;
+  background: linear-gradient(140deg, rgba(48, 177, 203, 0.32), rgba(10, 39, 61, 0.75));
+  box-shadow: 0 0 14px rgba(39, 199, 222, 0.2), inset 0 0 12px rgba(39, 199, 222, 0.12);
+  color: #adf8ff;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.landing-chip-label {
+  color: #9cb7c8;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+}
+
+.landing-chip-indicator {
+  position: absolute;
+  top: 15px;
+  right: 17px;
+  width: 5px;
+  height: 5px;
+}
+
+.landing-platform-base {
+  width: 92%;
+  height: 27px;
+  margin: -1px auto 0;
+  border: 1px solid rgba(56, 167, 197, 0.33);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: linear-gradient(180deg, rgba(12, 45, 68, 0.85), rgba(5, 17, 29, 0.05));
+  transform: perspective(170px) rotateX(-12deg);
+}
+
+.landing-visual-caption {
+  position: absolute;
+  right: 2%;
+  bottom: 3%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #6f91a8;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.landing-caption-rule {
+  width: 16px;
+  height: 1px;
+  background: rgba(55, 206, 230, 0.65);
+}
+
+.landing-particle {
+  position: absolute;
+  z-index: 3;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #54dff2;
+  box-shadow: 0 0 12px 2px rgba(53, 198, 232, 0.5);
+  animation: landingParticle 7s ease-in-out infinite;
+}
+
+.landing-particle--one { top: 17%; left: 18%; }
+.landing-particle--two { top: 31%; right: 12%; animation-delay: -2s; }
+.landing-particle--three { top: 55%; left: 9%; width: 3px; height: 3px; background: #f1b45e; box-shadow: 0 0 10px 2px rgba(241, 180, 94, 0.38); animation-delay: -4s; }
+.landing-particle--four { top: 64%; right: 8%; width: 3px; height: 3px; background: #f1b45e; box-shadow: 0 0 10px 2px rgba(241, 180, 94, 0.38); animation-delay: -1s; }
+.landing-particle--five { top: 80%; left: 17%; animation-delay: -3s; }
+
+.landing-capabilities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid rgba(115, 177, 205, 0.14);
+}
+
+.landing-capability {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: auto 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 21px 20px 11px 0;
+}
+
+.landing-capability + .landing-capability {
+  padding-left: 24px;
+  border-left: 1px solid rgba(115, 177, 205, 0.12);
+}
+
+.landing-capability-index {
+  align-self: start;
+  padding-top: 4px;
+  color: #4e758b;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+.landing-capability-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(61, 201, 226, 0.2);
+  border-radius: 8px;
+  background: rgba(38, 159, 187, 0.08);
+  color: #56d7e9;
+}
+
+.landing-capability h2 {
+  margin: 0;
+  color: #dcebf5;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.landing-capability p {
+  margin: 5px 0 0;
+  color: #758da0;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+@keyframes landingFloat {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -9px); }
+}
+
+@keyframes landingGlow {
+  0%, 100% { opacity: 0.48; transform: scale(0.96); }
+  50% { opacity: 0.88; transform: scale(1.04); }
+}
+
+@keyframes landingOrbit {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes landingCircuitDrift {
+  from { transform: translate3d(-5px, 3px, 0); }
+  to { transform: translate3d(5px, -3px, 0); }
+}
+
+@keyframes landingSignal {
+  to { stroke-dashoffset: -48; }
+}
+
+@keyframes landingPathIlluminate {
+  0% { stroke-dasharray: 1 100; stroke-dashoffset: 0; opacity: 0.42; }
+  58%, 76% { stroke-dasharray: 100 0; stroke-dashoffset: 0; opacity: 0.98; }
+  100% { stroke-dasharray: 1 100; stroke-dashoffset: -100; opacity: 0.42; }
+}
+
+@keyframes landingNeuron {
+  0%, 100% { opacity: 0.5; transform: scale(0.82); }
+  50% { opacity: 1; transform: scale(1.45); }
+}
+
+@keyframes landingTerminal {
+  0%, 100% { opacity: 0.72; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.14); }
+}
+
+@keyframes landingBeam {
+  0%, 100% { opacity: 0.42; transform: translateX(-50%) scaleY(0.76); }
+  50% { opacity: 1; transform: translateX(-50%) scaleY(1); }
+}
+
+@keyframes landingEnergyPulse {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  15% { opacity: 1; }
+  82% { opacity: 0.85; transform: translate3d(0, 58px, 0); }
+  100% { opacity: 0; transform: translate3d(0, 70px, 0); }
+}
+
+@keyframes landingParticle {
+  0%, 100% { opacity: 0.35; transform: translate3d(0, 0, 0); }
+  50% { opacity: 0.95; transform: translate3d(5px, -13px, 0); }
+}
+
+.brand-mark {
+  border: 1px solid rgba(49, 216, 242, 0.26);
+  background: linear-gradient(145deg, rgba(19, 112, 150, 0.28), rgba(17, 44, 72, 0.7));
+  box-shadow: 0 0 22px rgba(49, 216, 242, 0.1);
+}
+
+.neural-brain-svg--icon {
+  color: #42d9ed;
+}
+
+.neural-brain-svg--icon .brain-shell,
+.neural-brain-svg--icon .brain-folds,
+.neural-brain-svg--icon .brain-circuits {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.neural-brain-svg--icon .brain-neurons {
+  fill: currentColor;
+}
+
+.neural-brain-svg--icon .brain-terminals circle {
+  fill: #0a1926;
+  stroke: currentColor;
+  stroke-width: 3;
+}
+
+.neural-brain-svg--icon .brain-circuits path,
+.neural-brain-svg--icon .brain-neurons circle {
+  animation: none;
+}
+
+.neural-brain-svg--loading {
+  width: min(76%, 235px);
+  height: auto;
+}
+
+@media (max-width: 1050px) {
+  .start-page {
+    padding-inline: clamp(22px, 4vw, 50px);
+  }
+
+  .landing-hero {
+    min-height: min(650px, calc(100svh - 190px));
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 12px;
+  }
+
+  .landing-copy h1 {
+    font-size: clamp(42px, 5.2vw, 60px);
+  }
+
+  .landing-visual {
+    min-height: 490px;
+  }
+
+  .landing-emblem {
+    top: 7%;
+    width: min(100%, 340px);
+  }
+
+  .landing-emblem-logo {
+    width: min(100%, 320px);
+  }
+
+  .landing-platform {
+    width: min(72%, 290px);
+  }
+}
+
+@media (max-width: 760px) {
+  .start-page {
+    padding-inline: 22px;
+  }
+
+  .landing-header {
+    min-height: 72px;
+  }
+
+  .landing-header-note {
+    font-size: 8px;
+    letter-spacing: 0.1em;
+  }
+
+  .landing-hero {
+    min-height: auto;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding-block: 48px 18px;
+  }
+
+  .landing-copy {
+    max-width: 620px;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .landing-eyebrow {
+    justify-content: center;
+    margin-bottom: 18px;
+    font-size: 9px;
+  }
+
+  .landing-copy h1 {
+    margin-inline: auto;
+    font-size: clamp(42px, 8.5vw, 60px);
+    letter-spacing: -0.055em;
+  }
+
+  .landing-tagline {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .landing-description {
+    max-width: 480px;
+    margin-inline: auto;
+    font-size: 14px;
+  }
+
+  .landing-actions {
+    justify-content: center;
+    margin-top: 24px;
+  }
+
+  .landing-proof {
+    justify-content: center;
+    margin-top: 23px;
+  }
+
+  .landing-visual {
+    min-height: 410px;
+    width: min(100%, 540px);
+    margin: -4px auto 0;
+  }
+
+  .landing-emblem {
+    top: 1%;
+    width: min(100%, 315px);
+  }
+
+  .landing-emblem-logo {
+    width: min(100%, 290px);
+  }
+
+  .landing-orbit--outer {
+    width: min(90%, 400px);
+  }
+
+  .landing-orbit--inner {
+    width: min(76%, 330px);
+  }
+
+  .landing-energy-beam {
+    top: 60%;
+    height: 67px;
+  }
+
+  .landing-platform {
+    top: 73%;
+    width: min(70%, 280px);
+  }
+
+  .landing-capabilities {
+    grid-template-columns: 1fr;
+    max-width: 540px;
+  }
+
+  .landing-capability,
+  .landing-capability + .landing-capability {
+    grid-template-columns: 26px 36px minmax(0, 1fr);
+    padding: 13px 0;
+    border-left: 0;
+  }
+
+  .landing-capability + .landing-capability {
+    border-top: 1px solid rgba(115, 177, 205, 0.1);
+  }
+}
+
+@media (max-width: 480px) {
+  .start-page {
+    padding-inline: 17px;
+  }
+
+  .landing-header {
+    min-height: 66px;
+  }
+
+  .landing-header .neural-brain-svg--wordmark {
+    width: 96px;
+    height: 30px;
+  }
+
+  .landing-header-note {
+    gap: 7px;
+    font-size: 7px;
+  }
+
+  .landing-status-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .landing-hero {
+    padding-top: 39px;
+  }
+
+  .landing-copy h1 {
+    font-size: clamp(38px, 11vw, 48px);
+  }
+
+  .landing-tagline {
+    margin-top: 17px;
+    font-size: 11px;
+    letter-spacing: 0.055em;
+  }
+
+  .landing-description {
+    font-size: 13px;
+  }
+
+  .landing-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+    width: min(100%, 330px);
+    margin-inline: auto;
+  }
+
+  .landing-primary,
+  .landing-secondary {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .landing-visual {
+    min-height: 340px;
+  }
+
+  .landing-emblem {
+    top: 0;
+    width: min(100%, 260px);
+  }
+
+  .landing-emblem-logo {
+    width: min(100%, 250px);
+  }
+
+  .landing-energy-beam {
+    top: 59%;
+    height: 54px;
+  }
+
+  .landing-platform {
+    top: 73%;
+    width: min(78%, 250px);
+  }
+
+  .landing-platform-top {
+    height: 68px;
+  }
+
+  .landing-chip {
+    width: 36px;
+    height: 36px;
+  }
+
+  .landing-visual-caption {
+    right: 0;
+    bottom: 1%;
+    font-size: 7px;
+  }
+
+  .landing-capability {
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-emblem,
+  .landing-glow,
+  .landing-visual-grid,
+  .landing-orbit,
+  .landing-particle,
+  .landing-energy-beam,
+  .landing-energy-beam::after,
+  .neural-brain-svg--hero .brain-circuits path,
+  .neural-brain-svg--hero .brain-neurons circle,
+  .neural-brain-svg--hero .brain-terminals circle {
+    animation: none !important;
+  }
+
+  .neural-brain-svg--loading .brain-circuits path,
+  .neural-brain-svg--loading .brain-terminals circle {
+    animation: none !important;
+  }
+
+  .landing-energy-beam {
+    opacity: 0.7;
+  }
+}
+
+.neural-brain-svg--white {
+  color: #fff;
+}
+
+.neural-brain-svg--white .brain-shell,
+.neural-brain-svg--white .brain-folds,
+.neural-brain-svg--white .brain-circuits {
+  fill: none;
+  stroke: #fff;
+}
+
+.neural-brain-svg--white .brain-neurons,
+.neural-brain-svg--white .brain-neurons circle {
+  fill: #fff;
+}
+
+.neural-brain-svg--white .brain-terminals circle {
+  fill: transparent;
+  stroke: #fff;
+}
+
+.neural-brain-svg--white .logo-wordmark,
+.neural-brain-svg--white .logo-wordmark-accent {
+  fill: #fff;
 }

@@ -3,26 +3,36 @@ import {
   Activity,
   BarChart3,
   BrainCircuit,
-
   Gauge,
+  Home,
   LayoutDashboard,
   Network,
   Settings,
   type LucideIcon,
 } from 'lucide-react';
 
+export type NavigationPage =
+  | 'start'
+  | 'dashboard'
+  | 'inferences'
+  | 'analytics'
+  | 'settings'
+  | 'telemetry'
+  | 'agents';
+
 interface SidebarProps {
-  currentPage: string;
-  onPageChange: (page: string) => void;
+  currentPage: NavigationPage;
+  onPageChange: (page: NavigationPage) => void;
   isOpen: boolean;
   onToggle: () => void;
 }
 
 const menuItems: Array<{
-  id: string;
+  id: NavigationPage;
   label: string;
   icon: LucideIcon;
 }> = [
+  { id: 'start', label: 'Start Page', icon: Home },
   { id: 'dashboard', label: 'Command Center', icon: LayoutDashboard },
   { id: 'inferences', label: 'Inference Explorer', icon: Activity },
   { id: 'analytics', label: 'Analytics & Benchmarks', icon: BarChart3 },
@@ -41,7 +51,7 @@ export default function Sidebar({
     <aside className={`app-sidebar ${isOpen ? 'is-open' : ''}`}>
       <div className="brand-area">
         <div className="brand-mark">
-          <NeuralBrainLogo />
+          <NeuralBrainLogo variant="icon" size={38} />
         </div>
         <div>
           <h1 className="brand-name">INFERSCOPE</h1>
@@ -81,7 +91,7 @@ export default function Sidebar({
       <div style={{ padding: '0 19px' }}>
         <div className="node-indicator">
           <span className="node-dot" />
-          <span>Local monitoring node</span>
+          <span>Recorded inference data</span>
         </div>
       </div>
 

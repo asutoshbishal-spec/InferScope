@@ -1,12 +1,15 @@
-import { Activity, BrainCircuit, ShieldCheck } from 'lucide-react';
+import { Activity, BrainCircuit, Database } from 'lucide-react';
 import NeuralBrainLogo from './NeuralBrainLogo';
+import type { DashboardStatus } from '../types';
+import { getDashboardStatusPresentation } from '../utils/dashboardStatus';
 
 interface NeuralCoreProps {
-  connectionStatus: 'connected' | 'disconnected' | 'loading';
+  dashboardStatus: DashboardStatus;
 }
 
-export default function NeuralCore({ connectionStatus }: NeuralCoreProps) {
-  const online = connectionStatus === 'connected';
+export default function NeuralCore({ dashboardStatus }: NeuralCoreProps) {
+  const { label, indicatorClass } =
+    getDashboardStatusPresentation(dashboardStatus);
 
   return (
     <section className="neural-panel">
@@ -18,18 +21,17 @@ export default function NeuralCore({ connectionStatus }: NeuralCoreProps) {
           <div className="neural-orbit orbit-two" />
           <div className="neural-brain-glow" />
 
-          <NeuralBrainLogo size={235} variant="hero" />
+          <NeuralBrainLogo
+            size={235}
+            variant={dashboardStatus.api === 'checking' ? 'loading' : 'hero'}
+          />
         </div>
       </div>
 
       <div className="neural-core-copy">
         <div className="core-status">
-          <span className={`connection-dot ${connectionStatus}`} />
-          {online
-            ? 'BACKEND CONNECTION ACTIVE'
-            : connectionStatus === 'loading'
-              ? 'CONNECTING TO BACKEND'
-              : 'BACKEND OFFLINE'}
+          <span className={`connection-dot ${indicatorClass}`} />
+          {label}
         </div>
 
         <p className="eyebrow" style={{ marginTop: 20 }}>
@@ -39,24 +41,32 @@ export default function NeuralCore({ connectionStatus }: NeuralCoreProps) {
         <h2 className="core-title">NEURAL CORE</h2>
 
         <p className="core-description">
-          Centralized visibility into model inference, neural signal activity,
-          execution performance, and system telemetry.
+          Review recorded inference requests, inspect execution data, and check
+          backend and database health.
         </p>
 
         <div className="core-meta">
           <div className="core-meta-item">
-            <span className="core-meta-label">OBSERVABILITY</span>
+            <span className="core-meta-label">API STATUS</span>
             <span className="core-meta-value">
               <Activity size={12} style={{ display: 'inline', marginRight: 5 }} />
-              {online ? 'Connected' : 'Pending'}
+              {dashboardStatus.api === 'connected'
+                ? 'Reachable'
+                : dashboardStatus.api === 'checking'
+                  ? 'Checking'
+                  : 'Unavailable'}
             </span>
           </div>
 
           <div className="core-meta-item">
-            <span className="core-meta-label">DATA INTEGRITY</span>
+            <span className="core-meta-label">DATABASE STATUS</span>
             <span className="core-meta-value">
-              <ShieldCheck size={12} style={{ display: 'inline', marginRight: 5 }} />
-              API sourced
+              <Database size={12} style={{ display: 'inline', marginRight: 5 }} />
+              {dashboardStatus.database === 'unknown'
+                ? 'Unknown'
+                : dashboardStatus.database === 'healthy'
+                  ? 'Healthy'
+                  : 'Unavailable'}
             </span>
           </div>
         </div>

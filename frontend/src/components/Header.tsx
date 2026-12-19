@@ -1,23 +1,22 @@
 import { Menu, RefreshCw, Radio } from 'lucide-react';
+import type { DashboardStatus } from '../types';
+import { getDashboardStatusPresentation } from '../utils/dashboardStatus';
 
 interface HeaderProps {
   title: string;
   onRefresh?: () => void;
-  connectionStatus: 'connected' | 'disconnected' | 'loading';
+  dashboardStatus: DashboardStatus;
   onMenuToggle?: () => void;
 }
 
 export default function Header({
   title,
   onRefresh,
-  connectionStatus,
+  dashboardStatus,
   onMenuToggle,
 }: HeaderProps) {
-  const statusLabel = {
-    connected: 'BACKEND CONNECTED',
-    disconnected: 'BACKEND DISCONNECTED',
-    loading: 'CONNECTING TO BACKEND',
-  }[connectionStatus];
+  const { label: statusLabel, indicatorClass } =
+    getDashboardStatusPresentation(dashboardStatus);
 
   return (
     <header className="app-header">
@@ -41,7 +40,7 @@ export default function Header({
 
       <div className="header-actions">
         <div className="connection-indicator">
-          <span className={`connection-dot ${connectionStatus}`} />
+          <span className={`connection-dot ${indicatorClass}`} />
           <span>{statusLabel}</span>
         </div>
 

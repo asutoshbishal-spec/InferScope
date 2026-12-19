@@ -6,12 +6,14 @@ interface RecentInferencesTableProps {
   requests: InferenceRequest[];
   onDelete?: (id: number) => void;
   loading?: boolean;
+  error?: string | null;
 }
 
 export default function RecentInferencesTable({
   requests,
   onDelete,
   loading = false,
+  error = null,
 }: RecentInferencesTableProps) {
   return (
     <section className="dashboard-panel table-panel">
@@ -19,7 +21,7 @@ export default function RecentInferencesTable({
         <div>
           <h3 className="panel-heading">INFERENCE REQUEST REGISTRY</h3>
           <p className="panel-subtitle">
-            Latest inference records retrieved from the backend.
+            Latest 10 records from the latest 100 retrieved from the backend.
           </p>
         </div>
 
@@ -30,6 +32,8 @@ export default function RecentInferencesTable({
 
       {loading ? (
         <div className="table-empty">Loading inference records...</div>
+      ) : error ? (
+        <div className="table-empty">Inference records could not be loaded.</div>
       ) : requests.length === 0 ? (
         <div className="table-empty">
           No inference requests found. Submit a request to populate this registry.

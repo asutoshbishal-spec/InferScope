@@ -36,6 +36,13 @@ export interface HealthStatus {
   database: 'healthy' | 'unhealthy';
 }
 
+export interface DashboardStatus {
+  api: 'checking' | 'connected' | 'disconnected';
+  service: 'unknown' | 'healthy' | 'degraded';
+  database: 'unknown' | 'healthy' | 'unhealthy';
+  records: 'loading' | 'available' | 'unavailable';
+}
+
 export interface InferenceListParams {
   limit?: number;
   offset?: number;
@@ -119,7 +126,7 @@ export interface DashboardStats {
   totalRequests: number;
   successfulRequests: number;
   failedRequests: number;
-  averageLatency: number;
+  averageLatency: number | null;
   totalInputTokens: number;
   totalOutputTokens: number;
 }

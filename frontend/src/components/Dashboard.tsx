@@ -16,7 +16,7 @@ import RecentInferencesTable from './RecentInferencesTable';
 import StatCard from './StatCard';
 
 import { apiService } from '../services/api';
-import type { InferenceRequest } from '../types';
+import type { DashboardStatus, InferenceRequest } from '../types';
 import {
   calculateStats,
   formatLatency,
@@ -24,27 +24,28 @@ import {
 } from '../utils/formatters';
 
 interface DashboardProps {
-  connectionStatus: 'connected' | 'disconnected' | 'loading';
-  onConnectionStatusChange: (
-    status: 'connected' | 'disconnected' | 'loading',
-  ) => void;
+  dashboardStatus: DashboardStatus;
+  onDashboardStatusChange: (status: DashboardStatus) => void;
 }
 
 export default function Dashboard({
-  onConnectionStatusChange,
-  connectionStatus,
+  dashboardStatus,
+  onDashboardStatusChange,
 }: DashboardProps) {
   const [requests, setRequests] = useState<InferenceRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoadedData, setHasLoadedData] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const handleDelete = async (id: number) => {
     try {
       await apiService.deleteInferenceRequest(id);
       setRequests((current) => current.filter((request) => request.id !== id));
+      setActionError(null);
     } catch (error) {
       console.error(`Failed to delete inference request ${id}:`, error);
-      setLoadError(`Could not delete inference request #${id}.`);
+      setActionError(`Could not delete inference request #${id}.`);
     }
   };
 
@@ -52,30 +53,87 @@ export default function Dashboard({
     let cancelled = false;
 
     const loadData = async () => {
-      try {
-        await apiService.getHealth();
+      onDashboardStatusChange({
+        api: 'checking',
+        service: 'unknown',
+        database: 'unknown',
+        records: 'loading',
+      });
 
-        const data = await apiService.getInferenceRequests({ limit: 100 });
+      try {
+        let health;
+        try {
+          health = await apiService.getHealth();
+        } catch (error) {
+          if (cancelled) {
+            return;
+          }
+
+          console.error('Failed to check InferScope health:', error);
+          setLoadError(
+            'Could not connect to the backend. Inference records are unavailable.',
+          );
+          onDashboardStatusChange({
+            api: 'disconnected',
+            service: 'unknown',
+            database: 'unknown',
+            records: 'unavailable',
+          });
+          return;
+        }
+
+        if (cancelled) {
+          return;
+        }
+
+        onDashboardStatusChange({
+          api: 'connected',
+          service: health.status,
+          database: health.database,
+          records: 'loading',
+        });
+
+        if (health.database === 'unhealthy') {
+          setLoadError(
+            'The backend is reachable, but the database is unavailable. Inference records could not be loaded.',
+          );
+          onDashboardStatusChange({
+            api: 'connected',
+            service: health.status,
+            database: health.database,
+            records: 'unavailable',
+          });
+          return;
+        }
+
+        let data;
+        try {
+          data = await apiService.getInferenceRequests({ limit: 100 });
+        } catch (error) {
+          if (cancelled) {
+            return;
+          }
+
+          console.error('Failed to fetch InferScope data:', error);
+          setLoadError(
+            'The backend and database are reachable, but inference records could not be retrieved.',
+          );
+          onDashboardStatusChange({
+            api: 'connected',
+            service: health.status,
+            database: health.database,
+            records: 'unavailable',
+          });
+          return;
+        }
 
         if (cancelled) {
           return;
         }
 
         setRequests(data);
+        setHasLoadedData(true);
         setLoadError(null);
-        onConnectionStatusChange('connected');
-      } catch (error) {
-        if (cancelled) {
-          return;
-        }
-
-        console.error('Failed to fetch InferScope data:', error);
-
-        setLoadError(
-          'Could not retrieve inference records. Check the backend connection and try again.',
-        );
-
-        onConnectionStatusChange('disconnected');
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -88,7 +146,7 @@ export default function Dashboard({
     return () => {
       cancelled = true;
     };
-  }, [onConnectionStatusChange]);
+  }, [onDashboardStatusChange]);
 
   const stats = useMemo(() => calculateStats(requests), [requests]);
 
@@ -110,6 +168,13 @@ export default function Dashboard({
         })),
     [requests],
   );
+  const metricValue = (value: number) =>
+    loading ? '...' : hasLoadedData ? formatNumber(value) : '—';
+  const latencyValue = loading
+    ? '...'
+    : hasLoadedData
+      ? formatLatency(stats.averageLatency)
+      : '—';
 
   return (
     <div className="dashboard-stack">
@@ -118,8 +183,8 @@ export default function Dashboard({
           <p className="eyebrow">SYSTEM OVERVIEW / LOCAL NODE</p>
           <h1 className="page-heading">AI Inference Command Center</h1>
           <p className="page-description">
-            Monitor inference activity, inspect model execution records, and
-            observe benchmark telemetry.
+            Review recorded inference activity, inspect model execution records,
+            and observe benchmark telemetry.
           </p>
         </div>
 
@@ -129,11 +194,16 @@ export default function Dashboard({
         </div>
       </div>
 
-      <NeuralCore connectionStatus={connectionStatus} />
+      <NeuralCore dashboardStatus={dashboardStatus} />
 
       {loadError && (
         <div className="error-message" role="alert">
           {loadError}
+        </div>
+      )}
+      {actionError && (
+        <div className="error-message" role="alert">
+          {actionError}
         </div>
       )}
 
@@ -141,32 +211,32 @@ export default function Dashboard({
         <div className="section-heading">
           <h3 className="section-heading-title">Recorded inference metrics</h3>
           <span className="section-heading-note">
-            Calculated from the latest {requests.length} records returned by the API
+            Calculated from up to 100 latest API records currently loaded
           </span>
         </div>
 
         <div className="metrics-grid">
           <StatCard
             title="Total requests"
-            value={formatNumber(stats.totalRequests)}
+            value={metricValue(stats.totalRequests)}
             icon={Database}
             color="blue"
           />
           <StatCard
             title="Successful requests"
-            value={formatNumber(stats.successfulRequests)}
+            value={metricValue(stats.successfulRequests)}
             icon={CheckCircle2}
             color="green"
           />
           <StatCard
             title="Failed requests"
-            value={formatNumber(stats.failedRequests)}
+            value={metricValue(stats.failedRequests)}
             icon={XCircle}
             color="red"
           />
           <StatCard
             title="Average latency"
-            value={formatLatency(stats.averageLatency)}
+            value={latencyValue}
             icon={Timer}
             color="purple"
           />
@@ -175,13 +245,13 @@ export default function Dashboard({
         <div className="metrics-secondary" style={{ marginTop: 13 }}>
           <StatCard
             title="Input tokens"
-            value={formatNumber(stats.totalInputTokens)}
+            value={metricValue(stats.totalInputTokens)}
             icon={Cpu}
             color="cyan"
           />
           <StatCard
             title="Output tokens"
-            value={formatNumber(stats.totalOutputTokens)}
+            value={metricValue(stats.totalOutputTokens)}
             icon={Zap}
             color="amber"
           />
@@ -190,19 +260,22 @@ export default function Dashboard({
 
       <BenchmarkPanel />
 
-      <ActivityChart data={activityData} />
+      <ActivityChart data={activityData} loading={loading} error={loadError} />
 
       <RecentInferencesTable
         requests={requests.slice(0, 10)}
         onDelete={handleDelete}
         loading={loading}
+        error={loadError}
       />
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#607f96', fontSize: 9 }}>
         <Activity size={12} />
         {loading
-          ? 'Synchronizing with backend...'
-          : `Backend synchronization complete · ${requests.length} records loaded`}
+          ? 'Checking API and database; loading up to 100 records...'
+          : loadError
+            ? 'Inference record synchronization failed · metrics unavailable'
+            : `Loaded ${requests.length} of up to 100 inference records`}
       </div>
     </div>
   );
