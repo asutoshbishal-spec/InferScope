@@ -295,7 +295,9 @@ npm run lint
 - `GET /metrics` - Prometheus metrics endpoint
 - Returns metrics in Prometheus text format
 - Includes:
-  - `http_requests_total` - Total HTTP requests by method, endpoint, and status
+  - `http_requests_total` - Total completed HTTP requests by method, route
+    template (for example `/api/v1/inference/{inference_id}`, or `unmatched`
+    for unrouted requests), and status code; `/metrics` itself is excluded
   - `inference_requests_total` - Total inference requests by provider and status
   - `inference_request_duration_seconds` - Histogram of inference request durations by provider
   - `input_tokens_total` - Total input tokens by provider

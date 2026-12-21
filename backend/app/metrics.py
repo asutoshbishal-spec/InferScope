@@ -1,3 +1,5 @@
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
 try:
     from prometheus_client import Counter, Gauge, Histogram
     from prometheus_client import generate_latest as prometheus_generate_latest
@@ -40,6 +42,13 @@ except ImportError:
     def prometheus_generate_latest():
         return b"# prometheus_client not installed\n"
 
+
+# HTTP request metrics
+http_requests_total = Counter(
+    "http_requests_total",
+    "Total completed HTTP requests",
+    ["method", "route", "status"],
+)
 
 # Request metrics
 inference_requests_total = Counter(
@@ -110,6 +119,57 @@ benchmark_output_tokens_per_second = Gauge(
     "Output token throughput for the latest completed benchmark",
     ["provider", "execution_type"],
 )
+
+
+def _route_template(scope: Scope) -> str:
+    """Return the matched route's path template, or ``unmatched``."""
+    fastapi_scope = scope.get("fastapi")
+    if isinstance(fastapi_scope, dict):
+        route_context = fastapi_scope.get("effective_route_context")
+        path_format = getattr(route_context, "path_format", None)
+        if path_format:
+            return path_format
+    route = scope.get("route")
+    return getattr(route, "path", None) or "unmatched"
+
+
+class HttpMetricsMiddleware:
+    """ASGI middleware that counts completed HTTP requests.
+
+    The ``route`` label uses the matched route's path template (for example
+    ``/api/v1/inference/{inference_id}``) and falls back to ``unmatched`` for
+    requests that match no route, keeping label cardinality bounded.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["path"] == "/metrics":
+            await self.app(scope, receive, send)
+            return
+
+        method = scope["method"]
+        status_code = 500
+
+        async def send_wrapper(message: Message) -> None:
+            nonlocal status_code
+            if message["type"] == "http.response.start":
+                status_code = message["status"]
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_wrapper)
+        except Exception:
+            status_code = 500
+            raise
+        finally:
+            route_path = _route_template(scope)
+            http_requests_total.labels(
+                method=method,
+                route=route_path,
+                status=str(status_code),
+            ).inc()
 
 
 def generate_metrics() -> bytes:

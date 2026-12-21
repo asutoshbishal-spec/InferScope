@@ -7,32 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.database.init_db import create_tables
-from app.metrics import generate_metrics
-
-try:
-    from prometheus_client import Counter
-
-    PROMETHEUS_COUNTER_AVAILABLE = True
-except ImportError:
-    PROMETHEUS_COUNTER_AVAILABLE = False
-
-    class Counter:
-        def __init__(self, *args, **kwargs):
-            pass
-
-        def labels(self, *args, **kwargs):
-            return self
-
-        def inc(self, amount=1):
-            pass
-
-
-# HTTP request metrics
-http_requests_total = Counter(
-    "http_requests_total",
-    "Total HTTP requests",
-    ["method", "endpoint", "status"],
-)
+from app.metrics import HttpMetricsMiddleware, generate_metrics
 
 
 @asynccontextmanager
@@ -47,6 +22,8 @@ app = FastAPI(
     version=settings.app_version,
     lifespan=lifespan,
 )
+
+app.add_middleware(HttpMetricsMiddleware)
 
 app.add_middleware(
     CORSMiddleware,
