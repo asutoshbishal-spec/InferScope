@@ -134,6 +134,12 @@ export default function Dashboard({
         setRequests(data);
         setHasLoadedData(true);
         setLoadError(null);
+        onDashboardStatusChange({
+          api: 'connected',
+          service: health.status,
+          database: health.database,
+          records: 'available',
+        });
       } finally {
         if (!cancelled) {
           setLoading(false);

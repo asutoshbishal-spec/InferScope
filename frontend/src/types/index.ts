@@ -130,3 +130,112 @@ export interface DashboardStats {
   totalInputTokens: number;
   totalOutputTokens: number;
 }
+
+export interface SettingsData {
+  app_name: string;
+  app_version: string;
+  app_description: string;
+  environment: string;
+  supported_providers: string[];
+  vllm_request_timeout_seconds: number;
+  vllm_api_key_configured: boolean;
+  prometheus_client_available: boolean;
+  metrics_endpoint: string;
+}
+
+
+export type TelemetryRange = '15m' | '1h' | '6h' | '24h' | '7d';
+
+export type TelemetryConnectivity =
+  | 'connected'
+  | 'unavailable'
+  | 'not_configured';
+
+export type TelemetryReadiness =
+  | 'ready'
+  | 'not_ready'
+  | 'unavailable'
+  | 'not_configured';
+
+export type TelemetryTargetHealth =
+  | 'healthy'
+  | 'unhealthy'
+  | 'missing'
+  | 'unavailable'
+  | 'not_configured';
+
+export type TelemetryMeasurementStatus =
+  | 'success'
+  | 'no_samples'
+  | 'query_failed'
+  | 'unavailable';
+
+export type TelemetryCategory =
+  | 'http'
+  | 'inference'
+  | 'tokens'
+  | 'latency'
+  | 'benchmarks';
+
+export type TelemetryMeasurementName =
+  | 'http_request_rate'
+  | 'http_status_breakdown'
+  | 'http_error_rate'
+  | 'inference_recorded_event_rate'
+  | 'inference_recorded_breakdown'
+  | 'recorded_input_token_rate'
+  | 'recorded_output_token_rate'
+  | 'recorded_inference_latency_p50'
+  | 'recorded_inference_latency_p95'
+  | 'recorded_inference_latency_p99'
+  | 'benchmark_execution_rate'
+  | 'benchmark_execution_count'
+  | 'benchmark_processed_request_rate'
+  | 'benchmark_failed_request_rate'
+  | 'benchmark_request_latency_p50'
+  | 'benchmark_request_latency_p95'
+  | 'benchmark_request_latency_p99'
+  | 'benchmark_input_tokens_per_second'
+  | 'benchmark_output_tokens_per_second';
+
+export interface InferScopeTargetStatus {
+  job: 'inferscope';
+  state: TelemetryTargetHealth;
+  target_count: number;
+  last_scrape_at: string | null;
+  last_successful_scrape_at: string | null;
+  scrape_error: string | null;
+}
+
+export interface TelemetryStatusResponse {
+  connectivity: TelemetryConnectivity;
+  readiness: TelemetryReadiness;
+  target: InferScopeTargetStatus;
+}
+
+export interface TelemetrySample {
+  timestamp: string;
+  value: number;
+}
+
+export interface TelemetrySeries {
+  labels: Record<string, string>;
+  samples: TelemetrySample[];
+}
+
+export interface TelemetryMeasurement {
+  name: TelemetryMeasurementName;
+  category: TelemetryCategory;
+  description: string;
+  status: TelemetryMeasurementStatus;
+  series: TelemetrySeries[];
+  error: string | null;
+}
+
+export interface TelemetryOverviewResponse {
+  range: TelemetryRange;
+  start: string;
+  end: string;
+  step_seconds: number;
+  measurements: TelemetryMeasurement[];
+}

@@ -1,8 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import Analytics from './components/Analytics';
 import Dashboard from './components/Dashboard';
 import Header from './components/Header';
+import InferenceExplorer from './components/InferenceExplorer';
+import Settings from './components/Settings';
 import Sidebar, { type NavigationPage } from './components/Sidebar';
 import StartPage from './components/StartPage';
+import SystemTelemetry from './components/SystemTelemetry';
+import { apiService } from './services/api';
 import type { DashboardStatus } from './types';
 
 const pageTitles: Record<NavigationPage, string> = {
@@ -21,9 +26,43 @@ function App() {
     api: 'checking',
     service: 'unknown',
     database: 'unknown',
-    records: 'loading',
+    records: 'available',
   });
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const checkHealth = async () => {
+      try {
+        const health = await apiService.getHealth();
+        if (!cancelled) {
+          setDashboardStatus((current) => ({
+            ...current,
+            api: 'connected',
+            service: health.status,
+            database: health.database,
+          }));
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error('Failed to check API health:', error);
+          setDashboardStatus((current) => ({
+            ...current,
+            api: 'disconnected',
+            service: 'unknown',
+            database: 'unknown',
+          }));
+        }
+      }
+    };
+
+    void checkHealth();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleRefresh = () => {
     window.location.reload();
@@ -46,7 +85,6 @@ function App() {
             currentPage={currentPage}
             onPageChange={handlePageChange}
             isOpen={sidebarOpen}
-            onToggle={() => setSidebarOpen((current) => !current)}
           />
           <div
             className={`sidebar-backdrop ${sidebarOpen ? 'visible' : ''}`}
@@ -67,6 +105,14 @@ function App() {
                   dashboardStatus={dashboardStatus}
                   onDashboardStatusChange={setDashboardStatus}
                 />
+              ) : currentPage === 'inferences' ? (
+                <InferenceExplorer />
+              ) : currentPage === 'analytics' ? (
+                <Analytics />
+              ) : currentPage === 'settings' ? (
+                <Settings />
+              ) : currentPage === 'telemetry' ? (
+                <SystemTelemetry />
               ) : (
                 <section className="page-placeholder">
                   <div>

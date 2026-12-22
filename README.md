@@ -239,6 +239,12 @@ npm run lint
 ### Health
 - `GET /api/v1/health` - Health check endpoint with database connectivity status
 
+### System Telemetry
+- `GET /api/v1/telemetry/status` - Prometheus connectivity/readiness and the `inferscope` scrape target health.
+- `GET /api/v1/telemetry/overview?range=1h` - Prometheus time-series measurements for HTTP, recorded inference, tokens, latency, and benchmarks. Supported ranges: `15m`, `1h`, `6h`, `24h`, and `7d`.
+
+Configure the Prometheus base URL with `PROMETHEUS_URL` (default `http://127.0.0.1:9090`) and the bounded request timeout with `PROMETHEUS_REQUEST_TIMEOUT_SECONDS` (default 3 seconds, maximum 30). Missing Prometheus series are reported as no samples, not zero. Inference and token metrics describe recorded inference data; benchmark metrics are reported separately and do not represent live model-server telemetry.
+
 ### Inference Requests
 
 #### Create Inference Request

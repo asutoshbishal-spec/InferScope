@@ -1,4 +1,4 @@
-from pydantic import Field, SecretStr
+from pydantic import AnyHttpUrl, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     app_name: str = "InferScope"
     app_version: str = "0.1.0"
     app_description: str = "Monitor, benchmark, diagnose, and optimize LLM inference workloads."
+    app_environment: str = "development"
 
     postgres_db: str = "inferscope"
     postgres_user: str = "inferscope"
@@ -14,6 +15,20 @@ class Settings(BaseSettings):
     postgres_port: int = 5433
     vllm_api_key: SecretStr | None = None
     vllm_request_timeout_seconds: float = Field(default=60.0, gt=0)
+    prometheus_url: AnyHttpUrl | None = "http://127.0.0.1:9090"
+    prometheus_request_timeout_seconds: float = Field(default=3.0, gt=0, le=30)
+
+    @field_validator("prometheus_url", mode="before")
+    @classmethod
+    def empty_prometheus_url_is_not_configured(cls, value: object) -> object:
+        return None if value == "" else value
+
+    @field_validator("prometheus_url")
+    @classmethod
+    def reject_prometheus_url_credentials(cls, value: AnyHttpUrl | None) -> AnyHttpUrl | None:
+        if value is not None and (value.username or value.password):
+            raise ValueError("Prometheus URL must not contain credentials")
+        return value
 
     @property
     def database_url(self) -> str:

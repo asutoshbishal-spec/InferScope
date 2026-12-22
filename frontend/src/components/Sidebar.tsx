@@ -24,7 +24,6 @@ interface SidebarProps {
   currentPage: NavigationPage;
   onPageChange: (page: NavigationPage) => void;
   isOpen: boolean;
-  onToggle: () => void;
 }
 
 const menuItems: Array<{
@@ -36,16 +35,15 @@ const menuItems: Array<{
   { id: 'dashboard', label: 'Command Center', icon: LayoutDashboard },
   { id: 'inferences', label: 'Inference Explorer', icon: Activity },
   { id: 'analytics', label: 'Analytics & Benchmarks', icon: BarChart3 },
+  { id: 'settings', label: 'Settings', icon: Settings },
   { id: 'telemetry', label: 'System Telemetry', icon: Gauge },
   { id: 'agents', label: 'Agent Traces', icon: Network },
-  { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
 export default function Sidebar({
   currentPage,
   onPageChange,
   isOpen,
-  onToggle,
 }: SidebarProps) {
   return (
     <aside className={`app-sidebar ${isOpen ? 'is-open' : ''}`}>
@@ -72,12 +70,7 @@ export default function Sidebar({
               type="button"
               className={`nav-link ${active ? 'active' : ''}`}
               aria-current={active ? 'page' : undefined}
-              onClick={() => {
-                onPageChange(item.id);
-                if (window.innerWidth <= 850) {
-                  onToggle();
-                }
-              }}
+              onClick={() => onPageChange(item.id)}
             >
               <Icon size={17} strokeWidth={1.8} />
               <span>{item.label}</span>
@@ -98,7 +91,7 @@ export default function Sidebar({
       <div className="sidebar-footer">
         <div className="node-indicator">
           <BrainCircuit size={14} color="#38cce8" />
-          <span>InferScope Community</span>
+          <span>Powered by InferScope</span>
         </div>
         <p className="sidebar-version">VERSION 0.1.0 · LOCAL INSTANCE</p>
       </div>

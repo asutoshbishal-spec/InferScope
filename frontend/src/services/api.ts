@@ -1,3 +1,4 @@
+
 import type {
   HealthStatus,
   BenchmarkCreate,
@@ -6,6 +7,10 @@ import type {
   InferenceListParams,
   InferenceRequest,
   InferenceRequestCreate,
+  SettingsData,
+  TelemetryStatusResponse,
+  TelemetryOverviewResponse,
+  TelemetryRange,
 } from '../types';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
@@ -22,6 +27,7 @@ class ApiService {
     options: RequestInit = {}
   ): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
+
     const response = await fetch(url, {
       headers: {
         'Content-Type': 'application/json',
@@ -31,7 +37,9 @@ class ApiService {
     });
 
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      throw new Error(
+        `HTTP error ${response.status}: ${response.statusText || 'Request failed'}`
+      );
     }
 
     if (response.status === 204) {
@@ -49,15 +57,30 @@ class ApiService {
     params?: InferenceListParams
   ): Promise<InferenceRequest[]> {
     const queryParams = new URLSearchParams();
-    // Backend constraints: limit 1-100, offset >= 0
-    if (params?.limit) queryParams.append('limit', params.limit.toString());
-    if (params?.offset) queryParams.append('offset', params.offset.toString());
-    // Backend constraints: provider 1-100 chars, model_name 1-255 chars, status 1-50 chars
-    if (params?.provider) queryParams.append('provider', params.provider);
-    if (params?.model_name) queryParams.append('model_name', params.model_name);
-    if (params?.status) queryParams.append('status', params.status);
 
-    const endpoint = `/api/v1/inference${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    if (params?.limit) {
+      queryParams.append('limit', params.limit.toString());
+    }
+
+    if (params?.offset) {
+      queryParams.append('offset', params.offset.toString());
+    }
+
+    if (params?.provider) {
+      queryParams.append('provider', params.provider);
+    }
+
+    if (params?.model_name) {
+      queryParams.append('model_name', params.model_name);
+    }
+
+    if (params?.status) {
+      queryParams.append('status', params.status);
+    }
+
+    const query = queryParams.toString();
+    const endpoint = `/api/v1/inference${query ? `?${query}` : ''}`;
+
     return this.request<InferenceRequest[]>(endpoint);
   }
 
@@ -66,11 +89,19 @@ class ApiService {
     offset?: number;
   }): Promise<BenchmarkRun[]> {
     const queryParams = new URLSearchParams();
-    if (params?.limit) queryParams.append('limit', params.limit.toString());
-    if (params?.offset) queryParams.append('offset', params.offset.toString());
+
+    if (params?.limit) {
+      queryParams.append('limit', params.limit.toString());
+    }
+
+    if (params?.offset) {
+      queryParams.append('offset', params.offset.toString());
+    }
+
     const query = queryParams.toString();
+
     return this.request<BenchmarkRun[]>(
-      `/api/v1/benchmarks${query ? `?${query}` : ''}`,
+      `/api/v1/benchmarks${query ? `?${query}` : ''}`
     );
   }
 
@@ -83,7 +114,7 @@ class ApiService {
 
   async getBenchmarkResults(id: number): Promise<BenchmarkResults> {
     return this.request<BenchmarkResults>(
-      `/api/v1/benchmarks/${id}/results`,
+      `/api/v1/benchmarks/${id}/results`
     );
   }
 
@@ -108,11 +139,36 @@ class ApiService {
 
   async getMetrics(): Promise<string> {
     const response = await fetch(`${this.baseUrl}/metrics`);
+
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      throw new Error(
+        `HTTP error ${response.status}: ${response.statusText || 'Request failed'}`
+      );
     }
+
     return response.text();
+  }
+
+  async getSettings(): Promise<SettingsData> {
+    return this.request<SettingsData>('/api/v1/settings');
+  }
+
+  async getTelemetryStatus(): Promise<TelemetryStatusResponse> {
+    return this.request<TelemetryStatusResponse>(
+      '/api/v1/telemetry/status'
+    );
+  }
+
+  async getTelemetryOverview(
+    range: TelemetryRange = '1h'
+  ): Promise<TelemetryOverviewResponse> {
+    const queryParams = new URLSearchParams({ range });
+
+    return this.request<TelemetryOverviewResponse>(
+      `/api/v1/telemetry/overview?${queryParams.toString()}`
+    );
   }
 }
 
+// IMPORTANT: This export must remain outside the ApiService class.
 export const apiService = new ApiService(API_URL);
