@@ -25,8 +25,7 @@ def get_settings() -> SettingsResponse:
         supported_providers=list(get_args(BenchmarkProviderName)),
         vllm_request_timeout_seconds=settings.vllm_request_timeout_seconds,
         vllm_api_key_configured=(
-            settings.vllm_api_key is not None
-            and bool(settings.vllm_api_key.get_secret_value())
+            settings.vllm_api_key is not None and bool(settings.vllm_api_key.get_secret_value())
         ),
         prometheus_client_available=PROMETHEUS_AVAILABLE,
         metrics_endpoint="/metrics",

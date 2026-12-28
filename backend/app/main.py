@@ -1,26 +1,14 @@
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import settings
-from app.database.init_db import create_tables
 from app.metrics import HttpMetricsMiddleware, generate_metrics
-
-
-@asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    create_tables()
-    yield
-
 
 app = FastAPI(
     title=settings.app_name,
     description=settings.app_description,
     version=settings.app_version,
-    lifespan=lifespan,
 )
 
 app.add_middleware(HttpMetricsMiddleware)

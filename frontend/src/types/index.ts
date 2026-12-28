@@ -239,3 +239,93 @@ export interface TelemetryOverviewResponse {
   step_seconds: number;
   measurements: TelemetryMeasurement[];
 }
+
+export type TraceStatus = 'UNSET' | 'OK' | 'ERROR';
+export type TraceSpanStatus =
+  | 'STATUS_CODE_UNSET'
+  | 'STATUS_CODE_OK'
+  | 'STATUS_CODE_ERROR';
+
+export interface TraceSummary {
+  trace_id: string;
+  service_name: string | null;
+  operation_name: string | null;
+  status: TraceStatus | null;
+  start_time: string | null;
+  end_time: string | null;
+  duration_ms: number | null;
+  span_count: number;
+  error_count: number;
+}
+
+export interface TraceListParams {
+  limit?: number;
+  offset?: number;
+  search?: string;
+  service_name?: string;
+  status?: TraceStatus;
+  operation_name?: string;
+  min_duration_ms?: number;
+  max_duration_ms?: number;
+  start_time_from?: string;
+  start_time_to?: string;
+  errors_only?: boolean;
+  sort_by?: 'start_time' | 'duration';
+  sort_order?: 'asc' | 'desc';
+}
+
+export interface TraceListResponse {
+  items: TraceSummary[];
+  total: number;
+  limit: number;
+  offset: number;
+  has_more: boolean;
+}
+
+export interface TraceEvent {
+  id: number;
+  name: string;
+  timestamp: string | null;
+  attributes: Record<string, unknown>;
+}
+
+export interface TraceSpan {
+  span_id: string;
+  parent_span_id: string | null;
+  name: string;
+  kind: number;
+  kind_name: string;
+  status_code: number;
+  status: TraceSpanStatus;
+  status_message: string | null;
+  start_time: string | null;
+  end_time: string | null;
+  duration_ms: number | null;
+  attributes: Record<string, unknown>;
+  resource_attributes: Record<string, unknown>;
+  scope_attributes: Record<string, unknown>;
+  events: TraceEvent[];
+}
+
+export interface TraceDetail extends TraceSummary {
+  resource_attributes: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+  spans: TraceSpan[];
+}
+
+export interface TraceActivityPoint {
+  timestamp: string;
+  count: number;
+}
+
+export interface TraceStats {
+  total_traces: number;
+  total_spans: number;
+  error_traces: number;
+  error_spans: number;
+  average_duration_ms: number | null;
+  p95_duration_ms: number | null;
+  distinct_services: number;
+  recent_activity: TraceActivityPoint[];
+}

@@ -11,6 +11,10 @@ import type {
   TelemetryStatusResponse,
   TelemetryOverviewResponse,
   TelemetryRange,
+  TraceDetail,
+  TraceListParams,
+  TraceListResponse,
+  TraceStats,
 } from '../types';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
@@ -167,6 +171,33 @@ class ApiService {
     return this.request<TelemetryOverviewResponse>(
       `/api/v1/telemetry/overview?${queryParams.toString()}`
     );
+  }
+
+  async getTraces(
+    params: TraceListParams = {},
+    signal?: AbortSignal
+  ): Promise<TraceListResponse> {
+    const queryParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== '') {
+        queryParams.set(key, String(value));
+      }
+    });
+    const query = queryParams.toString();
+    return this.request<TraceListResponse>(
+      `/api/v1/traces/${query ? `?${query}` : ''}`,
+      { signal }
+    );
+  }
+
+  async getTrace(traceId: string, signal?: AbortSignal): Promise<TraceDetail> {
+    return this.request<TraceDetail>(`/api/v1/traces/${encodeURIComponent(traceId)}`, {
+      signal,
+    });
+  }
+
+  async getTraceStats(signal?: AbortSignal): Promise<TraceStats> {
+    return this.request<TraceStats>('/api/v1/traces/stats', { signal });
   }
 }
 

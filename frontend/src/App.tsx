@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Analytics from './components/Analytics';
+import AgentTraces from './components/AgentTraces';
 import Dashboard from './components/Dashboard';
 import Header from './components/Header';
 import InferenceExplorer from './components/InferenceExplorer';
@@ -113,6 +114,8 @@ function App() {
                 <Settings />
               ) : currentPage === 'telemetry' ? (
                 <SystemTelemetry />
+              ) : currentPage === 'agents' ? (
+                <AgentTraces />
               ) : (
                 <section className="page-placeholder">
                   <div>

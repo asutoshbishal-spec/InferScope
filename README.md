@@ -4,7 +4,12 @@ Open-source platform for monitoring, benchmarking, diagnosing, and optimizing LL
 
 ## Project Status
 
-This is an early-stage development project. The current implementation provides a foundational API for tracking inference requests with metrics and monitoring capabilities, along with a React-based dashboard frontend.
+InferScope includes a FastAPI and PostgreSQL backend with inference request
+tracking, simulated and vLLM benchmark execution, analytics, settings, and
+Prometheus telemetry. Its React dashboard includes an inference explorer and
+persisted Agent Traces over OTLP HTTP JSON. Authentication and authorization
+are not implemented yet; see the known limitations near the end of this
+document.
 
 ## Technology Stack
 
@@ -36,7 +41,7 @@ This is an early-stage development project. The current implementation provides 
 
 ### Prerequisites
 - Python 3.13
-- Node.js 18+
+- Node.js 20.19+ or 22.12+
 - Docker Engine
 - Docker Compose
 - uv (Python package manager)
@@ -70,8 +75,15 @@ docker compose up -d
 
 Run the FastAPI backend:
 ```bash
+uv run alembic upgrade head
 uv run uvicorn app.main:app --app-dir backend --reload --host 0.0.0.0 --port 8000
 ```
+
+Apply PostgreSQL schema migrations with `uv run alembic upgrade head` before
+starting the backend. The application does not create or update the schema at
+startup. For a database created by an older InferScope version before Alembic
+was introduced, follow the baseline adoption note in
+[Agent Traces documentation](docs/agent-traces.md) before applying migrations.
 
 Run the frontend development server:
 ```bash
@@ -245,6 +257,20 @@ npm run lint
 
 Configure the Prometheus base URL with `PROMETHEUS_URL` (default `http://127.0.0.1:9090`) and the bounded request timeout with `PROMETHEUS_REQUEST_TIMEOUT_SECONDS` (default 3 seconds, maximum 30). Missing Prometheus series are reported as no samples, not zero. Inference and token metrics describe recorded inference data; benchmark metrics are reported separately and do not represent live model-server telemetry.
 
+### Agent Traces
+
+Agent Traces ingests persisted OpenTelemetry trace spans over OTLP HTTP JSON,
+provides filtering and database-derived statistics, and displays span
+hierarchies, waterfalls, attributes, and events. The ingestion endpoint is
+`POST /api/v1/traces/ingest` with `Content-Type: application/json`; OTLP/gRPC
+is not supported. See [Agent Traces documentation](docs/agent-traces.md) for
+the API filters, migration workflow, exporter setup, and OpenTelemetry sample
+agent.
+Trace outcome follows the root span status; failed span counts remain
+independent, so a recovered tool error can appear on an explicitly successful
+agent operation. The sample supports successful, recovered-error, and failed
+simulated executions.
+
 ### Inference Requests
 
 #### Create Inference Request
@@ -334,7 +360,7 @@ Configure the Prometheus base URL with `PROMETHEUS_URL` (default `http://127.0.0
 
 - Metrics are only incremented on new inference request creation; historical data from the database is not automatically reflected in Prometheus counters.
 - Authentication and authorization are not implemented.
-- OpenTelemetry integration is planned but not yet implemented.
+- Agent traces support OTLP HTTP JSON; OTLP/gRPC is not implemented.
 - Real-time inference execution is not implemented; the inference API only stores inference metadata.
 - Benchmark jobs use in-process background execution and are not durable across API process restarts.
 - The vLLM provider requires a separately running, compatible inference server; automated tests use mocked responses and need no GPU or model.
