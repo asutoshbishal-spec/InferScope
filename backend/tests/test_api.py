@@ -16,7 +16,7 @@ def test_root_endpoint() -> None:
     assert response.status_code == 200
     assert response.json() == {
         "name": "InferScope",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "status": "running",
     }
 

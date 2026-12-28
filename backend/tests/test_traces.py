@@ -308,6 +308,182 @@ def test_exception_diagnostics_redact_paths_and_credentials() -> None:
     assert stored["nested"]["password"] == "[REDACTED]"
 
 
+@pytest.mark.parametrize(
+    "key",
+    [
+        "api-key",
+        "access-token",
+        "refresh-token",
+        "client-secret",
+        "private-key",
+        "connection-string",
+        "database-url",
+        "proxy-authorization",
+        "apiKey",
+        "accessToken",
+        "refreshToken",
+        "clientSecret",
+        "privateKey",
+        "connectionString",
+        "databaseUrl",
+        "proxyAuthorization",
+        "APIKey",
+        "APIKEY",
+        "ACCESSTOKEN",
+        "REFRESHTOKEN",
+        "CLIENTSECRET",
+        "PRIVATEKEY",
+        "DATABASEURL",
+        "CONNECTIONSTRING",
+        "config.api-key",
+        "http.request.header.proxy-authorization",
+        "span.attributes.connection-string",
+    ],
+)
+def test_sensitive_attribute_keys_are_redacted_after_normalization(key: str) -> None:
+    sanitized = sanitize_attribute_mapping({key: "secret-value"})
+
+    assert sanitized[key] == "[REDACTED]"
+
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        "agent.token_count",
+        "agent.tokenCount",
+        "cache.key",
+        "request.count",
+        "token_count",
+    ],
+)
+def test_harmless_attribute_keys_are_not_redacted(key: str) -> None:
+    sanitized = sanitize_attribute_mapping({key: "visible-value"})
+
+    assert sanitized[key] == "visible-value"
+
+
+def test_nested_attribute_dictionaries_are_sanitized() -> None:
+    sanitized = sanitize_attribute_mapping(
+        {
+            "outer": {
+                "api-key": "nested-secret",
+                "inner": [{"accessToken": "list-secret", "ok": "visible"}],
+                "harmless": {"agent.token_count": 3},
+            }
+        }
+    )
+
+    assert sanitized["outer"]["api-key"] == "[REDACTED]"
+    assert sanitized["outer"]["inner"][0]["accessToken"] == "[REDACTED]"
+    assert sanitized["outer"]["inner"][0]["ok"] == "visible"
+    assert sanitized["outer"]["harmless"]["agent.token_count"] == 3
+
+
+def test_parse_otlp_redacts_sensitive_attribute_keys_before_persistence() -> None:
+    trace_id = uuid4().hex
+    parsed = parse_otlp_request(
+        make_payload(
+            [
+                make_span(
+                    trace_id,
+                    "b" * 16,
+                    attributes=[
+                        {"key": "api-key", "value": {"stringValue": "secret-value"}},
+                        {"key": "accessToken", "value": {"stringValue": "secret-value"}},
+                        {
+                            "key": "config",
+                            "value": {
+                                "kvlistValue": {
+                                    "values": [
+                                        {
+                                            "key": "connection-string",
+                                            "value": {"stringValue": "secret-value"},
+                                        }
+                                    ]
+                                }
+                            },
+                        },
+                        {"key": "agent.token_count", "value": {"intValue": "7"}},
+                    ],
+                )
+            ]
+        )
+    )
+
+    attributes = parsed[0].attributes
+    assert attributes["api-key"] == "[REDACTED]"
+    assert attributes["accessToken"] == "[REDACTED]"
+    assert attributes["config"]["connection-string"] == "[REDACTED]"
+    assert attributes["agent.token_count"] == 7
+
+
+def test_trace_detail_sanitizes_historical_stored_attributes(
+    trace_ids: Callable[[], str],
+) -> None:
+    trace_id = trace_ids()
+    span_id = "f" * 16
+    db = SessionLocal()
+    try:
+        trace = Trace(
+            trace_id=trace_id,
+            service_name="historical-service",
+            operation_name="agent.run",
+            status="OK",
+            span_count=1,
+            error_count=0,
+            resource_attributes={
+                "service.name": "historical-service",
+                "api-key": "trace-secret",
+            },
+        )
+        db.add(trace)
+        db.flush()
+        span = Span(
+            trace_id=trace_id,
+            span_id=span_id,
+            name="agent.run",
+            kind=1,
+            status_code=1,
+            attributes={
+                "access-token": "span-secret",
+                "clientSecret": "camel-secret",
+                "config": {"private-key": "nested-secret"},
+                "agent.token_count": 11,
+            },
+            resource_attributes={"database-url": "resource-secret"},
+            scope_attributes={"attributes": {"proxy-authorization": "scope-secret"}},
+        )
+        db.add(span)
+        db.flush()
+        db.add(
+            SpanEvent(
+                trace_id=trace_id,
+                span_id=span_id,
+                event_index=0,
+                name="log",
+                attributes={"refresh-token": "event-secret", "cache.key": "visible"},
+            )
+        )
+        db.commit()
+    finally:
+        db.close()
+
+    response = client.get(f"/api/v1/traces/{trace_id}")
+
+    assert response.status_code == 200
+    detail = response.json()
+    assert detail["resource_attributes"]["api-key"] == "[REDACTED]"
+    stored_span = detail["spans"][0]
+    assert stored_span["attributes"]["access-token"] == "[REDACTED]"
+    assert stored_span["attributes"]["clientSecret"] == "[REDACTED]"
+    assert stored_span["attributes"]["config"]["private-key"] == "[REDACTED]"
+    assert stored_span["attributes"]["agent.token_count"] == 11
+    assert stored_span["resource_attributes"]["database-url"] == "[REDACTED]"
+    assert stored_span["scope_attributes"]["attributes"]["proxy-authorization"] == "[REDACTED]"
+    assert stored_span["events"][0]["attributes"]["refresh-token"] == "[REDACTED]"
+    assert stored_span["events"][0]["attributes"]["cache.key"] == "visible"
+
+
 def test_incremental_and_duplicate_ingestion_preserves_relationships_and_events(
     trace_ids: Callable[[], str],
 ) -> None:

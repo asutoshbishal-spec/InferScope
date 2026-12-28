@@ -38,6 +38,31 @@ _SENSITIVE_KEY_PARTS = {
     "passwd",
     "secret",
 }
+_SENSITIVE_KEY_PAIRS = frozenset(
+    {
+        "access_key",
+        "access_token",
+        "api_key",
+        "client_secret",
+        "connection_string",
+        "database_url",
+        "private_key",
+        "proxy_authorization",
+        "refresh_token",
+    }
+)
+_CONCATENATED_UPPER_SENSITIVE_KEYS = frozenset(
+    {
+        "APIKEY",
+        "ACCESSTOKEN",
+        "REFRESHTOKEN",
+        "CLIENTSECRET",
+        "PRIVATEKEY",
+        "DATABASEURL",
+        "CONNECTIONSTRING",
+    }
+)
+_CAMEL_CASE_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 
 
 def _path_basename(path: str) -> str:
@@ -60,23 +85,20 @@ def sanitize_exception_text(value: str) -> str:
     return _URL_CREDENTIAL.sub(r"\1://[REDACTED]@", value)
 
 
+def _normalize_attribute_key(key: str) -> str:
+    camel_normalized = _CAMEL_CASE_BOUNDARY.sub("_", key)
+    return re.sub(r"[._-]+", "_", camel_normalized).lower()
+
+
 def _is_sensitive_attribute(key: str) -> bool:
-    normalized = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", key).lower()
-    parts = set(re.split(r"[._-]+", normalized))
+    if any(segment in _CONCATENATED_UPPER_SENSITIVE_KEYS for segment in re.split(r"[._-]+", key)):
+        return True
+
+    normalized = _normalize_attribute_key(key)
+    parts = {part for part in normalized.split("_") if part}
     if parts & _SENSITIVE_KEY_PARTS:
         return True
-    sensitive_pairs = {
-        "access_key",
-        "access_token",
-        "api_key",
-        "client_secret",
-        "connection_string",
-        "database_url",
-        "private_key",
-        "proxy_authorization",
-        "refresh_token",
-    }
-    return any(pair in normalized for pair in sensitive_pairs) or (
+    return any(pair in normalized for pair in _SENSITIVE_KEY_PAIRS) or (
         "token" in parts and "count" not in parts
     )
 

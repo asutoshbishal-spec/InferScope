@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     app_name: str = "InferScope"
-    app_version: str = "0.1.0"
+    app_version: str = "0.1.1"
     app_description: str = "Monitor, benchmark, diagnose, and optimize LLM inference workloads."
     app_environment: str = "development"
 

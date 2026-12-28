@@ -132,23 +132,19 @@ Prerequisites are Python 3.13, Node.js 20.19+ or 22.12+, `uv`, and Docker Engine
 
 ## Automated testing and verification
 
-The release-readiness checks completed for this source snapshot reported:
+For the v0.1.1 source snapshot, local verification completed during release preparation reported:
 
-- Backend suite: **85 passed**.
+- Backend suite: **120 passed**.
 - Ruff lint and format checks: passed.
 - Python dependency lock check: passed.
+- Alembic schema-drift check on the configured local database: no new upgrade operations detected.
 - Frontend TypeScript check, lint, and production build: passed.
-- Alembic head and schema-drift check on the configured local database: passed.
-- Fresh disposable PostgreSQL database migration and schema checks: passed; the disposable database was removed afterward.
-- Sample agent `success`, `recovered-error`, and `failed` scenarios: each ingested and persisted with the expected root status and span/error behavior.
-- Local root, health, OpenAPI, metrics, frontend, Prometheus, and Grafana endpoint checks: returned HTTP 200.
-- `git diff --check` and a common credential-pattern scan: no issues found.
 
-The test run emitted deprecation notices from Starlette/httpx and warnings that pytest could not write its cache in the restricted environment; the test result was still 85 passed. The frontend production build emitted Vite's advisory about a large output chunk. Exact commands and project workflows are in the repository README.
+The backend test run emitted a deprecation notice from Starlette/httpx, and the frontend production build emitted Vite's advisory about a large output chunk. GitHub Actions CI is configured in `.github/workflows/ci.yml` for pull requests, pushes to `main`, and `v*` tags; it has not been claimed as passed until a real workflow run succeeds. Exact commands and project workflows are in the repository README.
 
 ## Security considerations
 
-Trace ingestion limits request size and validates the OTLP request before persistence. Credential attributes and credential-like assignments are redacted, and absolute filesystem paths in exception details are reduced before they are returned. Benchmark request headers are not stored in benchmark history and credential-like values in bounded diagnostics are redacted. The repository scan found no matching common secret patterns in the changes reviewed.
+Trace ingestion limits request size and validates the OTLP request before persistence. Credential attributes and credential-like assignments are redacted, and absolute filesystem paths in exception details are reduced before they are returned. Trace attribute keys are normalized for camelCase, dotted, hyphenated, and concatenated uppercase variants before sensitive-key matching; nested attribute dictionaries and stored attributes returned by the API are sanitized with the same rules, while harmless keys such as `agent.token_count`, `cache.key`, and `request.count` remain visible. Regression coverage exercises sensitive key variants, nested dictionaries, OTLP ingestion, and stored trace detail responses. Benchmark request headers are not stored in benchmark history and credential-like values in bounded diagnostics are redacted.
 
 These safeguards do not replace authentication, authorization, deployment hardening, or a broader security assessment. The API currently has no authentication or authorization, so it should not be exposed as a secured multi-user service without additional controls.
 
@@ -169,14 +165,15 @@ These safeguards do not replace authentication, authorization, deployment harden
 - Use a durable worker queue for benchmark jobs and define restart/retry behavior.
 - Add OTLP/gRPC ingestion and trace lifecycle or retention controls.
 - Improve historical metric reconciliation and dashboard analytics.
-- Add deployment automation and CI checks for supported environments.
+- Add deployment automation and expand CI coverage beyond the current backend/frontend workflow.
 
 ## Repository and release record
 
 - **GitHub repository:** [asutoshbishal-spec/InferScope](https://github.com/asutoshbishal-spec/InferScope)
-- **Package version:** `0.1.0`
-- **Intended release tag:** `v0.1.0`
-- **Release page:** [InferScope v0.1.0](https://github.com/asutoshbishal-spec/InferScope/releases/tag/v0.1.0), subject to successful publication.
-- **Final commit SHA:** recorded in the release handoff and available from the `v0.1.0` tag after the final commit is created. A commit cannot contain its own SHA because the hash is calculated from the commit contents.
+- **Package version:** `0.1.1`
+- **Intended release tag:** `v0.1.1`
+- **Release page:** [InferScope v0.1.1](https://github.com/asutoshbishal-spec/InferScope/releases/tag/v0.1.1), subject to successful publication.
+- **CI workflow:** [`.github/workflows/ci.yml`](../.github/workflows/ci.yml); configured but not yet claimed as passed until a real workflow run succeeds.
+- **Final commit SHA:** recorded in the release handoff and available from the `v0.1.1` tag after the final commit is created. A commit cannot contain its own SHA because the hash is calculated from the commit contents.
 
 The project uses the MIT License. Any screenshots added to a separate presentation should be captured from a genuine running local instance; no screenshots or deployment claims are included in this report.

@@ -93,7 +93,7 @@ export default function Sidebar({
           <BrainCircuit size={14} color="#38cce8" />
           <span>Powered by InferScope</span>
         </div>
-        <p className="sidebar-version">VERSION 0.1.0 · LOCAL INSTANCE</p>
+        <p className="sidebar-version">VERSION 0.1.1 · LOCAL INSTANCE</p>
       </div>
     </aside>
   );

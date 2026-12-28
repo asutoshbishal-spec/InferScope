@@ -2,6 +2,8 @@
 
 Open-source platform for monitoring, benchmarking, diagnosing, and optimizing LLM inference and AI agent workloads.
 
+[![CI](https://github.com/asutoshbishal-spec/InferScope/actions/workflows/ci.yml/badge.svg)](https://github.com/asutoshbishal-spec/InferScope/actions/workflows/ci.yml)
+
 ## Project Status
 
 InferScope includes a FastAPI and PostgreSQL backend with inference request
@@ -375,4 +377,4 @@ credentials. Real-provider execution only occurs after explicit selection.
 
 ## License
 
-MIT License
+InferScope is licensed under the [MIT License](LICENSE). See [LICENSE](LICENSE) for the full text.

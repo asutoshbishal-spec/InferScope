@@ -1,22 +1,22 @@
-# InferScope v0.1.0
+# InferScope v0.1.1
 
-Initial pre-1.0 release of the InferScope monitoring, benchmarking, and agent trace platform.
+Patch release focused on trace attribute sanitization hardening and release/CI preparation.
 
-## Included
+## Changes since v0.1.0
 
-- FastAPI APIs and PostgreSQL persistence for inference metadata and benchmark runs.
-- Simulated and optional vLLM-compatible streaming benchmark providers, with clear execution-type labeling.
-- Prometheus metrics and telemetry overview endpoints.
-- Persisted OpenTelemetry agent traces over OTLP HTTP JSON, including filtering, statistics, spans, events, and status-aware trace summaries.
-- React and TypeScript dashboard views for inference, benchmarks, telemetry, settings, and Agent Traces.
-- A sample agent with successful, recovered-error, and failed scenarios.
-- Alembic migrations, setup guidance, and the [submission report](submission.md).
+- Fixed sensitive OTLP attribute-key detection so separators and casing are normalized consistently before matching. Covered variants include `api-key`, `access-token`, `refresh-token`, `client-secret`, `private-key`, `connection-string`, `database-url`, `proxy-authorization`, camelCase/PascalCase/acronym forms, and dotted nested keys.
+- Nested attribute dictionaries and historically stored trace attributes returned by the API are sanitized with the same rules. Harmless keys such as `agent.token_count`, `cache.key`, and `request.count` remain visible.
+- Added regression coverage for sensitive key variants, nested dictionaries, OTLP ingestion, and stored trace detail responses.
+- Added the MIT `LICENSE`, a README license link and CI badge, and a GitHub Actions CI workflow covering backend checks, migrations, and frontend checks.
 
 ## Verification
 
-- Backend: 85 tests passed.
-- Ruff lint/format, Python lock check, frontend typecheck/lint/build, migration checks, and all three sample agent scenarios passed.
-- The frontend build reports Vite's large-chunk advisory; pytest reported dependency deprecations and a restricted cache-write warning.
+- Local backend suite: 120 tests passed.
+- Local Ruff lint and format checks: passed.
+- Local `uv lock --check`: passed.
+- Local Alembic schema-drift check against the configured database: no new upgrade operations detected.
+- Local frontend typecheck, lint, and production build: passed.
+- GitHub Actions CI is configured for pull requests, pushes to `main`, and `v*` tags. It has not been claimed as passed until a real workflow run succeeds.
 
 ## Setup
 
