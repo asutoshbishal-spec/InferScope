@@ -25,7 +25,7 @@ export default function RecentInferencesTable({
           </p>
         </div>
 
-        <span className="simulation-label" style={{ borderColor: 'rgba(49,216,242,.2)', color: '#65dcec' }}>
+        <span className="simulation-label" style={{ borderColor: 'var(--border)', color: 'var(--cyan)' }}>
           DATABASE RECORDS
         </span>
       </div>

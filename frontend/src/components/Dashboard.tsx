@@ -194,7 +194,7 @@ export default function Dashboard({
           </p>
         </div>
 
-        <div className="simulation-label" style={{ borderColor: 'rgba(53,214,154,.24)', color: '#6de1b4' }}>
+        <div className="simulation-label" style={{ borderColor: 'var(--border)', color: 'var(--green)' }}>
           <span className="node-dot" />
           LOCAL INSTANCE
         </div>
@@ -275,7 +275,7 @@ export default function Dashboard({
         error={loadError}
       />
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#607f96', fontSize: 9 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-secondary)', fontSize: 9 }}>
         <Activity size={12} />
         {loading
           ? 'Checking API and database; loading up to 100 records...'

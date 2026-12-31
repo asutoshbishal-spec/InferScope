@@ -87,14 +87,14 @@ const measurementTitles: Record<TelemetryMeasurementName, string> = {
 };
 
 const chartColors = [
-  '#39d4ef',
-  '#61a8ff',
-  '#55dfa6',
-  '#f2bd62',
-  '#bf9aff',
-  '#ff7e98',
-  '#77d9cc',
-  '#e2e875',
+  'var(--cyan)',
+  'var(--blue)',
+  'var(--green)',
+  'var(--amber)',
+  'var(--red)',
+  'var(--cyan-hover)',
+  'var(--blue)',
+  'var(--green)',
 ];
 
 function displayState(value: string): string {
@@ -287,20 +287,20 @@ function MeasurementPanel({
         <div className="telemetry-chart" role="img" aria-label={`${title} over time`}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chart.data} margin={{ top: 8, right: 14, bottom: 2, left: 2 }}>
-              <CartesianGrid stroke="rgba(125, 166, 192, 0.12)" strokeDasharray="3 5" />
+              <CartesianGrid stroke="var(--border)" strokeDasharray="3 5" />
               <XAxis
                 dataKey="timestamp"
                 type="number"
                 domain={['dataMin', 'dataMax']}
                 tickFormatter={(value: number) => formatAxisTimestamp(value, range)}
-                tick={{ fill: '#7997ad', fontSize: 9 }}
-                axisLine={{ stroke: 'rgba(125, 166, 192, 0.18)' }}
+                tick={{ fill: 'var(--text-secondary)', fontSize: 9 }}
+                axisLine={{ stroke: 'var(--border)' }}
                 tickLine={false}
                 minTickGap={28}
               />
               <YAxis
                 tickFormatter={(value: number) => formatNumber(value)}
-                tick={{ fill: '#7997ad', fontSize: 9 }}
+                tick={{ fill: 'var(--text-secondary)', fontSize: 9 }}
                 axisLine={false}
                 tickLine={false}
                 width={58}
@@ -313,14 +313,6 @@ function MeasurementPanel({
                     : String(label)
                 }
                 formatter={(value) => formatTooltipValue(value, unit)}
-                contentStyle={{
-                  background: '#0b1928',
-                  border: '1px solid rgba(92, 153, 190, 0.35)',
-                  borderRadius: 8,
-                  color: '#e4f3ff',
-                  fontSize: 10,
-                }}
-                labelStyle={{ color: '#91abc1', marginBottom: 5 }}
               />
               {chart.series.length > 1 && <Legend wrapperStyle={{ fontSize: 9 }} />}
               {chart.series.map((series) => (

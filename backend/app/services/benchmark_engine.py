@@ -4,8 +4,9 @@ from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.database.session import SessionLocal
@@ -182,6 +183,202 @@ def _update_metrics(run: BenchmarkRun, request_latencies_ms: list[float]) -> Non
             )
     for latency_ms in request_latencies_ms:
         benchmark_request_latency_seconds.labels(**provider_labels).observe(latency_ms / 1000)
+
+
+def execute_claimed_benchmark(
+    benchmark_id: int,
+    worker_id: str,
+    lease_token: str,
+    session_factory: sessionmaker[Session] = SessionLocal,
+    provider_factory: Callable[[], BenchmarkProvider] | None = None,
+) -> None:
+    """Execute a claimed benchmark and conditionally persist only the owning lease result."""
+    snapshot: BenchmarkRun | None = None
+    with session_factory() as db:
+        run = db.scalar(
+            select(BenchmarkRun).where(
+                BenchmarkRun.id == benchmark_id,
+                BenchmarkRun.status == "running",
+                BenchmarkRun.worker_id == worker_id,
+                BenchmarkRun.lease_token == lease_token,
+            )
+        )
+        if run is None:
+            return
+
+        snapshot = BenchmarkRun(
+            id=run.id,
+            benchmark_name=run.benchmark_name,
+            provider=run.provider,
+            model_name=run.model_name,
+            execution_type=run.execution_type,
+            server_url=run.server_url,
+            status=run.status,
+            request_count=run.request_count,
+            concurrency=run.concurrency,
+            input_tokens=run.input_tokens,
+            output_tokens=run.output_tokens,
+            simulated_latency_ms=run.simulated_latency_ms,
+            successful_requests=run.successful_requests,
+            failed_requests=run.failed_requests,
+            attempt_count=run.attempt_count,
+            max_attempts=run.max_attempts,
+            worker_id=run.worker_id,
+            lease_token=run.lease_token,
+        )
+
+    measurements: BenchmarkMeasurements | None = None
+    request_latencies_ms: list[float] = []
+    try:
+        provider = (
+            provider_factory() if provider_factory is not None else _provider_for_run(snapshot)
+        )
+        measurements = execute_benchmark(snapshot, provider)
+    except ValueError:
+        logger.warning("Benchmark provider configuration failed for run %s", benchmark_id)
+    except Exception:
+        logger.exception("Benchmark execution failed for run %s", benchmark_id)
+
+    now = datetime.now(UTC)
+    measurement_update: dict[str, object] = {}
+    with session_factory.begin() as db:
+        owned_run = db.scalar(
+            select(BenchmarkRun)
+            .where(
+                BenchmarkRun.id == benchmark_id,
+                BenchmarkRun.status == "running",
+                BenchmarkRun.worker_id == worker_id,
+                BenchmarkRun.lease_token == lease_token,
+            )
+            .with_for_update()
+        )
+        if owned_run is None:
+            return
+
+        if measurements is not None:
+            measurement_values = asdict(measurements)
+            request_latencies_ms = measurement_values.pop("request_latencies_ms")
+            failure_diagnostics = measurement_values.pop("failure_diagnostics")
+            for field, value in measurement_values.items():
+                setattr(owned_run, field, value)
+                setattr(snapshot, field, value)
+                measurement_update[field] = value
+
+            if measurements.successful_requests == 0:
+                if owned_run.attempt_count < owned_run.max_attempts:
+                    result_status = "retrying"
+                    from app.core.config import settings
+
+                    delay = _retry_delay_seconds(
+                        owned_run.attempt_count,
+                        settings.benchmark_retry_base_seconds,
+                        settings.benchmark_retry_max_seconds,
+                    )
+                    next_retry_at = now + timedelta(seconds=delay)
+                    completed_at = None
+                    error_message = _format_failure_summary(
+                        measurements.failed_requests,
+                        failure_diagnostics,
+                    )
+                else:
+                    result_status = "failed"
+                    next_retry_at = None
+                    completed_at = now
+                    error_message = _format_failure_summary(
+                        measurements.failed_requests,
+                        failure_diagnostics,
+                    )
+            else:
+                result_status = "completed"
+                next_retry_at = None
+                completed_at = now
+                error_message = (
+                    _format_failure_summary(
+                        measurements.failed_requests,
+                        failure_diagnostics,
+                    )
+                    if measurements.failed_requests
+                    else None
+                )
+        else:
+            owned_run.successful_requests = 0
+            owned_run.failed_requests = owned_run.request_count
+            owned_run.average_latency_ms = None
+            owned_run.minimum_latency_ms = None
+            owned_run.maximum_latency_ms = None
+            owned_run.p50_latency_ms = None
+            owned_run.p95_latency_ms = None
+            owned_run.p99_latency_ms = None
+            owned_run.requests_per_second = 0
+            owned_run.execution_duration_seconds = None
+            snapshot.successful_requests = 0
+            snapshot.failed_requests = owned_run.request_count
+            snapshot.requests_per_second = 0
+            snapshot.execution_duration_seconds = None
+            measurement_update.update(
+                {
+                    "successful_requests": 0,
+                    "failed_requests": owned_run.request_count,
+                    "average_latency_ms": None,
+                    "minimum_latency_ms": None,
+                    "maximum_latency_ms": None,
+                    "p50_latency_ms": None,
+                    "p95_latency_ms": None,
+                    "p99_latency_ms": None,
+                    "requests_per_second": 0,
+                    "execution_duration_seconds": None,
+                }
+            )
+            if owned_run.attempt_count < owned_run.max_attempts:
+                result_status = "retrying"
+                from app.core.config import settings
+
+                delay = _retry_delay_seconds(
+                    owned_run.attempt_count,
+                    settings.benchmark_retry_base_seconds,
+                    settings.benchmark_retry_max_seconds,
+                )
+                next_retry_at = now + timedelta(seconds=delay)
+                completed_at = None
+                error_message = "Benchmark execution failed; the job will be retried."
+            else:
+                result_status = "failed"
+                next_retry_at = None
+                completed_at = now
+                error_message = "Benchmark execution failed after the maximum execution attempts."
+
+        conditional = update(BenchmarkRun).where(
+            BenchmarkRun.id == benchmark_id,
+            BenchmarkRun.status == "running",
+            BenchmarkRun.worker_id == worker_id,
+            BenchmarkRun.lease_token == lease_token,
+        )
+        result_values: dict[str, object] = {
+            **measurement_update,
+            "status": result_status,
+            "completed_at": completed_at,
+            "next_retry_at": next_retry_at,
+            "heartbeat_at": None,
+            "worker_id": None,
+            "lease_token": None,
+            "error_message": error_message,
+        }
+        result = db.execute(conditional.values(**result_values))
+        if result.rowcount != 1:
+            return
+
+        snapshot.status = result_status
+        snapshot.completed_at = completed_at
+        snapshot.next_retry_at = next_retry_at
+        snapshot.error_message = error_message
+        snapshot.worker_id = None
+        snapshot.lease_token = None
+
+    _update_metrics(snapshot, request_latencies_ms)
+
+
+def _retry_delay_seconds(attempt_count: int, base_seconds: float, maximum_seconds: float) -> float:
+    return min(base_seconds * (2 ** max(attempt_count - 1, 0)), maximum_seconds)
 
 
 def run_benchmark(

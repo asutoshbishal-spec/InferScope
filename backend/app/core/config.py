@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     vllm_request_timeout_seconds: float = Field(default=60.0, gt=0)
     prometheus_url: AnyHttpUrl | None = "http://127.0.0.1:9090"
     prometheus_request_timeout_seconds: float = Field(default=3.0, gt=0, le=30)
+    benchmark_worker_poll_seconds: float = Field(default=1.0, gt=0)
+    benchmark_worker_heartbeat_seconds: float = Field(default=15.0, gt=0)
+    benchmark_worker_lease_seconds: float = Field(default=60.0, gt=0)
+    benchmark_retry_base_seconds: float = Field(default=2.0, gt=0)
+    benchmark_retry_max_seconds: float = Field(default=300.0, gt=0)
 
     @field_validator("prometheus_url", mode="before")
     @classmethod

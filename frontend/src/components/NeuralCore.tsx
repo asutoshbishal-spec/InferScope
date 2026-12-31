@@ -29,7 +29,7 @@ export default function NeuralCore({ dashboardStatus }: NeuralCoreProps) {
       </div>
 
       <div className="neural-core-copy">
-        <div className="core-status">
+        <div className={`core-status ${indicatorClass}`}>
           <span className={`connection-dot ${indicatorClass}`} />
           {label}
         </div>
@@ -71,7 +71,7 @@ export default function NeuralCore({ dashboardStatus }: NeuralCoreProps) {
           </div>
         </div>
 
-        <p style={{ margin: '15px 0 0', color: '#607f96', fontSize: 9 }}>
+        <p style={{ margin: '15px 0 0', color: 'var(--text-secondary)', fontSize: 9 }}>
           <BrainCircuit size={12} style={{ display: 'inline', marginRight: 5 }} />
           ANIMATED NEURAL CIRCUIT VISUALIZATION
         </p>

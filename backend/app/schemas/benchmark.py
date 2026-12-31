@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, model_validator
 
-BenchmarkStatus = Literal["queued", "running", "completed", "failed"]
+BenchmarkStatus = Literal["queued", "running", "retrying", "completed", "failed", "cancelled"]
 BenchmarkProviderName = Literal["simulated", "vllm"]
 BenchmarkExecutionType = Literal["SIMULATED", "REAL"]
 

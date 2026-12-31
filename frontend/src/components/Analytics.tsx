@@ -453,7 +453,7 @@ export default function Analytics() {
           </p>
         </div>
         {hasRunningBenchmarks && (
-          <div className="simulation-label" style={{ borderColor: 'rgba(88, 180, 255, 0.24)', color: '#58b4ff' }}>
+          <div className="simulation-label" style={{ borderColor: 'var(--border)', color: 'var(--blue)' }}>
             <Loader2 size={14} className="animate-spin" />
             BENCHMARKS RUNNING
           </div>
@@ -466,7 +466,7 @@ export default function Analytics() {
           <button
             type="button"
             onClick={() => setRefreshToken((c) => c + 1)}
-            style={{ marginLeft: 12, background: 'none', border: 'none', color: '#31d8f2', cursor: 'pointer' }}
+            style={{ marginLeft: 12, background: 'none', border: 'none', color: 'var(--cyan)', cursor: 'pointer' }}
           >
             Retry
           </button>
@@ -779,12 +779,12 @@ export default function Analytics() {
 
               <div className="benchmark-stats">
                 {[
-                  { label: 'REQUESTS / SEC', value: metric(currentResults?.requests_per_second ?? null), unit: 'req/s', icon: Activity, color: '#58b4ff' },
-                  { label: 'TOKEN THROUGHPUT', value: metric(currentResults?.tokens_per_second ?? null), unit: 'tok/s', icon: Zap, color: '#37d7ee' },
-                  { label: 'P95 LATENCY', value: metric(currentResults?.p95_latency_ms ?? null), unit: 'ms', icon: Clock, color: '#b6a1ff' },
+                  { label: 'REQUESTS / SEC', value: metric(currentResults?.requests_per_second ?? null), unit: 'req/s', icon: Activity, color: 'var(--blue)' },
+                  { label: 'TOKEN THROUGHPUT', value: metric(currentResults?.tokens_per_second ?? null), unit: 'tok/s', icon: Zap, color: 'var(--cyan)' },
+                  { label: 'P95 LATENCY', value: metric(currentResults?.p95_latency_ms ?? null), unit: 'ms', icon: Clock, color: 'var(--blue)' },
                   { label: 'SUCCESS RATE', value: currentResults && (currentResults.successful_requests + currentResults.failed_requests) > 0
                     ? ((currentResults.successful_requests / (currentResults.successful_requests + currentResults.failed_requests)) * 100).toFixed(2)
-                    : null, unit: '%', icon: CheckCircle2, color: '#6de1b4' },
+                    : null, unit: '%', icon: CheckCircle2, color: 'var(--green)' },
                 ].map((stat) => {
                   const Icon = stat.icon;
                   return (
@@ -853,26 +853,19 @@ export default function Analytics() {
                   <div className="benchmark-chart">
                     <ResponsiveContainer width="100%" height={250}>
                       <LineChart data={historicalThroughputData}>
-                        <CartesianGrid stroke="rgba(116,160,188,.13)" vertical={false} />
+                        <CartesianGrid stroke="var(--border)" vertical={false} />
                         <XAxis
                           dataKey="fullTimestamp"
-                          tick={{ fill: '#718da3', fontSize: 9 }}
+                          tick={{ fill: 'var(--text-secondary)', fontSize: 9 }}
                           tickFormatter={(value: string) => new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                         />
-                        <YAxis yAxisId="requests" tick={{ fill: '#718da3', fontSize: 9 }} />
+                        <YAxis yAxisId="requests" tick={{ fill: 'var(--text-secondary)', fontSize: 9 }} />
                         <YAxis
                           yAxisId="tokens"
                           orientation="right"
-                          tick={{ fill: '#718da3', fontSize: 9 }}
+                          tick={{ fill: 'var(--text-secondary)', fontSize: 9 }}
                         />
                         <Tooltip
-                          contentStyle={{
-                            background: '#0b1c2c',
-                            border: '1px solid rgba(49,216,242,.25)',
-                            borderRadius: 8,
-                            color: '#e3f6ff',
-                            fontSize: 11,
-                          }}
                           formatter={(value: number | null) => value === null || !Number.isFinite(value) ? 'N/A' : value.toFixed(1)}
                           labelFormatter={(label: string, payload: unknown) => {
                             const items = payload as Array<{ payload: { name: string; timestamp: string; provider: string; executionType: string } }> | undefined;
@@ -886,7 +879,7 @@ export default function Analytics() {
                           yAxisId="requests"
                           dataKey="requestsPerSecond"
                           name="Requests / sec"
-                          stroke="#58b4ff"
+                          stroke="var(--blue)"
                           strokeWidth={2}
                           dot={{ r: 3 }}
                           connectNulls={true}
@@ -895,7 +888,7 @@ export default function Analytics() {
                           yAxisId="tokens"
                           dataKey="tokensPerSecond"
                           name="Tokens / sec"
-                          stroke="#31d8f2"
+                          stroke="var(--cyan)"
                           strokeWidth={2}
                           dot={{ r: 3 }}
                           connectNulls={true}
@@ -914,21 +907,14 @@ export default function Analytics() {
                   <div className="benchmark-chart">
                     <ResponsiveContainer width="100%" height={250}>
                       <LineChart data={historicalLatencyData}>
-                        <CartesianGrid stroke="rgba(116,160,188,.13)" vertical={false} />
+                        <CartesianGrid stroke="var(--border)" vertical={false} />
                         <XAxis
                           dataKey="fullTimestamp"
-                          tick={{ fill: '#718da3', fontSize: 9 }}
+                          tick={{ fill: 'var(--text-secondary)', fontSize: 9 }}
                           tickFormatter={(value: string) => new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                         />
-                        <YAxis tick={{ fill: '#718da3', fontSize: 9 }} unit=" ms" />
+                        <YAxis tick={{ fill: 'var(--text-secondary)', fontSize: 9 }} unit=" ms" />
                         <Tooltip
-                          contentStyle={{
-                            background: '#0b1c2c',
-                            border: '1px solid rgba(49,216,242,.25)',
-                            borderRadius: 8,
-                            color: '#e3f6ff',
-                            fontSize: 11,
-                          }}
                           formatter={(value: number | null) => value === null || !Number.isFinite(value) ? 'N/A' : `${value.toFixed(1)} ms`}
                           labelFormatter={(label: string, payload: unknown) => {
                             const items = payload as Array<{ payload: { name: string; timestamp: string; provider: string; executionType: string } }> | undefined;
@@ -938,9 +924,9 @@ export default function Analytics() {
                           }}
                         />
                         <Legend />
-                        <Line dataKey="p50" name="P50" stroke="#6de1b4" strokeWidth={2} dot={{ r: 3 }} connectNulls={true} />
-                        <Line dataKey="p95" name="P95" stroke="#b6a1ff" strokeWidth={2} dot={{ r: 3 }} connectNulls={true} />
-                        <Line dataKey="p99" name="P99" stroke="#f5bd59" strokeWidth={2} dot={{ r: 3 }} connectNulls={true} />
+                        <Line dataKey="p50" name="P50" stroke="var(--green)" strokeWidth={2} dot={{ r: 3 }} connectNulls={true} />
+                        <Line dataKey="p95" name="P95" stroke="var(--blue)" strokeWidth={2} dot={{ r: 3 }} connectNulls={true} />
+                        <Line dataKey="p99" name="P99" stroke="var(--amber)" strokeWidth={2} dot={{ r: 3 }} connectNulls={true} />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
@@ -955,21 +941,14 @@ export default function Analytics() {
                   <div className="benchmark-chart">
                     <ResponsiveContainer width="100%" height={250}>
                       <BarChart data={historicalSuccessRateData}>
-                        <CartesianGrid stroke="rgba(116,160,188,.13)" vertical={false} />
+                        <CartesianGrid stroke="var(--border)" vertical={false} />
                         <XAxis
                           dataKey="fullTimestamp"
-                          tick={{ fill: '#718da3', fontSize: 9 }}
+                          tick={{ fill: 'var(--text-secondary)', fontSize: 9 }}
                           tickFormatter={(value: string) => new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                         />
-                        <YAxis tick={{ fill: '#718da3', fontSize: 9 }} unit=" %" domain={[0, 100]} />
+                        <YAxis tick={{ fill: 'var(--text-secondary)', fontSize: 9 }} unit=" %" domain={[0, 100]} />
                         <Tooltip
-                          contentStyle={{
-                            background: '#0b1c2c',
-                            border: '1px solid rgba(49,216,242,.25)',
-                            borderRadius: 8,
-                            color: '#e3f6ff',
-                            fontSize: 11,
-                          }}
                           formatter={(value: number | null) => value === null || !Number.isFinite(value) ? 'N/A' : `${value.toFixed(1)}%`}
                           labelFormatter={(label: string, payload: unknown) => {
                             const items = payload as Array<{ payload: { name: string; timestamp: string; provider: string; executionType: string } }> | undefined;
@@ -978,7 +957,7 @@ export default function Analytics() {
                             return `#${item.payload.name?.replace('#', '')} · ${item.payload.timestamp} · ${item.payload.provider} · ${item.payload.executionType}`;
                           }}
                         />
-                        <Bar dataKey="successRate" name="Success Rate" fill="#6de1b4" />
+                        <Bar dataKey="successRate" name="Success Rate" fill="var(--green)" />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -1004,21 +983,14 @@ export default function Analytics() {
                           duration: Number.isFinite(run.execution_duration_seconds) ? run.execution_duration_seconds : null,
                         };
                       })}>
-                        <CartesianGrid stroke="rgba(116,160,188,.13)" vertical={false} />
+                        <CartesianGrid stroke="var(--border)" vertical={false} />
                         <XAxis
                           dataKey="fullTimestamp"
-                          tick={{ fill: '#718da3', fontSize: 9 }}
+                          tick={{ fill: 'var(--text-secondary)', fontSize: 9 }}
                           tickFormatter={(value: string) => new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                         />
-                        <YAxis tick={{ fill: '#718da3', fontSize: 9 }} unit=" s" />
+                        <YAxis tick={{ fill: 'var(--text-secondary)', fontSize: 9 }} unit=" s" />
                         <Tooltip
-                          contentStyle={{
-                            background: '#0b1c2c',
-                            border: '1px solid rgba(49,216,242,.25)',
-                            borderRadius: 8,
-                            color: '#e3f6ff',
-                            fontSize: 11,
-                          }}
                           formatter={(value: number | null) => value === null || !Number.isFinite(value) ? 'N/A' : `${value.toFixed(1)} s`}
                           labelFormatter={(label: string, payload: unknown) => {
                             const items = payload as Array<{ payload: { name: string; timestamp: string; provider: string; executionType: string } }> | undefined;
@@ -1027,7 +999,7 @@ export default function Analytics() {
                             return `#${item.payload.name?.replace('#', '')} · ${item.payload.timestamp} · ${item.payload.provider} · ${item.payload.executionType}`;
                           }}
                         />
-                        <Bar dataKey="duration" name="Duration (s)" fill="#f5bd59" />
+                        <Bar dataKey="duration" name="Duration (s)" fill="var(--amber)" />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -1065,7 +1037,7 @@ export default function Analytics() {
                 ))}
               </select>
             </div>
-            <ArrowRight size={20} color="#607f96" />
+            <ArrowRight size={20} color="#94A3B8" />
             <div className="comparison-selector">
               <label>Run B</label>
               <select
@@ -1105,7 +1077,7 @@ export default function Analytics() {
                  runA.concurrency !== runB.concurrency ||
                  runA.input_tokens !== runB.input_tokens ||
                  runA.output_tokens !== runB.output_tokens) && (
-                  <div className="error-message" style={{ marginBottom: 16, background: 'rgba(245, 189, 89, 0.1)', borderColor: '#f5bd59', color: '#f5bd59' }} role="alert">
+                  <div className="comparison-warning" role="status">
                     <strong>Warning:</strong> These runs have different configurations and may not be directly comparable.
                     {runA.provider !== runB.provider && ` (Provider: ${runA.provider} vs ${runB.provider})`}
                     {runA.execution_type !== runB.execution_type && ` (Type: ${runA.execution_type} vs ${runB.execution_type})`}

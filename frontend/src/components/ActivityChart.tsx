@@ -31,7 +31,7 @@ export default function ActivityChart({
             Latest 20 loaded records in chronological order, from a maximum of 100.
           </p>
         </div>
-        <span className="simulation-label" style={{ borderColor: 'rgba(49,216,242,.2)', color: '#65dcec' }}>
+        <span className="simulation-label" style={{ borderColor: 'var(--border)', color: 'var(--cyan)' }}>
           API DATA
         </span>
       </div>
@@ -48,20 +48,20 @@ export default function ActivityChart({
             <AreaChart data={data} margin={{ top: 8, right: 12, left: -18, bottom: 3 }}>
               <defs>
                 <linearGradient id="activityGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#24c7ed" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#24c7ed" stopOpacity={0.01} />
+                  <stop offset="0%" stopColor="var(--cyan)" stopOpacity={0.2} />
+                  <stop offset="95%" stopColor="var(--cyan)" stopOpacity={0.01} />
                 </linearGradient>
               </defs>
 
               <CartesianGrid
-                stroke="rgba(116,160,188,.13)"
+                stroke="var(--border)"
                 strokeDasharray="3 5"
                 vertical={false}
               />
 
               <XAxis
                 dataKey="time"
-                tick={{ fill: '#718da3', fontSize: 9 }}
+                tick={{ fill: 'var(--text-secondary)', fontSize: 9 }}
                 tickLine={false}
                 axisLine={false}
                 minTickGap={22}
@@ -69,30 +69,22 @@ export default function ActivityChart({
 
               <YAxis
                 allowDecimals={false}
-                tick={{ fill: '#718da3', fontSize: 9 }}
+                tick={{ fill: 'var(--text-secondary)', fontSize: 9 }}
                 tickLine={false}
                 axisLine={false}
               />
 
               <Tooltip
-                contentStyle={{
-                  background: '#0b1c2c',
-                  border: '1px solid rgba(49,216,242,.25)',
-                  borderRadius: 8,
-                  color: '#e3f6ff',
-                  fontSize: 11,
-                }}
-                labelStyle={{ color: '#87a9bf' }}
               />
 
               <Area
                 type="monotone"
                 dataKey="requests"
                 name="Recorded requests"
-                stroke="#31d8f2"
+                stroke="var(--cyan)"
                 strokeWidth={2}
                 fill="url(#activityGradient)"
-                activeDot={{ r: 4, fill: '#8af1ff', stroke: '#0b1c2c' }}
+                activeDot={{ r: 4, fill: 'var(--cyan-hover)', stroke: 'var(--bg-panel)' }}
               />
             </AreaChart>
           </ResponsiveContainer>

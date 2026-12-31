@@ -382,9 +382,9 @@ export default function InferenceExplorer() {
                           type="button"
                           className="table-action"
                           style={{ 
-                            borderColor: 'rgba(66, 155, 255, 0.18)',
-                            background: 'rgba(66, 155, 255, 0.05)',
-                            color: '#73b9ff'
+                            borderColor: 'var(--border)',
+                            background: 'rgba(96, 165, 250, 0.1)',
+                            color: 'var(--blue)'
                           }}
                           title={`View details for inference request ${request.id}`}
                           aria-label={`View details for inference request ${request.id}`}

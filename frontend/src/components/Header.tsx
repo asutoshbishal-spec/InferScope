@@ -56,7 +56,7 @@ export default function Header({
           <RefreshCw size={16} />
         </button>
 
-        <Radio size={17} color="#38cce8" />
+        <Radio size={17} color="var(--cyan)" />
       </div>
     </header>
   );

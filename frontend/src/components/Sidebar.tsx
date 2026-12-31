@@ -90,7 +90,7 @@ export default function Sidebar({
 
       <div className="sidebar-footer">
         <div className="node-indicator">
-          <BrainCircuit size={14} color="#38cce8" />
+          <BrainCircuit size={14} color="var(--cyan)" />
           <span>Powered by InferScope</span>
         </div>
         <p className="sidebar-version">VERSION 0.1.1 · LOCAL INSTANCE</p>

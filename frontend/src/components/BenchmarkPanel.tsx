@@ -161,21 +161,21 @@ export default function BenchmarkPanel() {
       value: metric(selectedResults?.requests_per_second ?? null),
       unit: 'req/s',
       icon: Activity,
-      color: '#58b4ff',
+      color: 'var(--blue)',
     },
     {
       label: 'TOKEN THROUGHPUT',
       value: metric(selectedResults?.tokens_per_second ?? null),
       unit: 'tok/s',
       icon: Zap,
-      color: '#37d7ee',
+      color: 'var(--cyan)',
     },
     {
       label: 'P95 LATENCY',
       value: metric(selectedResults?.p95_latency_ms ?? null),
       unit: 'ms',
       icon: Timer,
-      color: '#b6a1ff',
+      color: 'var(--blue)',
     },
     {
       label: 'ERROR RATE',
@@ -190,7 +190,7 @@ export default function BenchmarkPanel() {
           : null,
       unit: '%',
       icon: Gauge,
-      color: '#f5bd59',
+      color: 'var(--amber)',
     },
   ];
 
@@ -426,35 +426,27 @@ export default function BenchmarkPanel() {
                 <div className="benchmark-chart">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={throughputData}>
-                      <CartesianGrid stroke="rgba(116,160,188,.13)" vertical={false} />
-                      <XAxis dataKey="name" tick={{ fill: '#718da3', fontSize: 9 }} />
-                      <YAxis yAxisId="requests" tick={{ fill: '#718da3', fontSize: 9 }} />
+                      <CartesianGrid stroke="var(--border)" vertical={false} />
+                      <XAxis dataKey="name" tick={{ fill: 'var(--text-secondary)', fontSize: 9 }} />
+                      <YAxis yAxisId="requests" tick={{ fill: 'var(--text-secondary)', fontSize: 9 }} />
                       <YAxis
                         yAxisId="tokens"
                         orientation="right"
-                        tick={{ fill: '#718da3', fontSize: 9 }}
+                        tick={{ fill: 'var(--text-secondary)', fontSize: 9 }}
                       />
-                      <Tooltip
-                        contentStyle={{
-                          background: '#0b1c2c',
-                          border: '1px solid rgba(49,216,242,.25)',
-                          borderRadius: 8,
-                          color: '#e3f6ff',
-                          fontSize: 11,
-                        }}
-                      />
+                      <Tooltip />
                       <Legend />
                       <Bar
                         yAxisId="requests"
                         dataKey="requestsPerSecond"
                         name="Requests / sec"
-                        fill="#58b4ff"
+                        fill="var(--blue)"
                       />
                       <Bar
                         yAxisId="tokens"
                         dataKey="tokensPerSecond"
                         name="Tokens / sec"
-                        fill="#31d8f2"
+                        fill="var(--cyan)"
                       />
                     </BarChart>
                   </ResponsiveContainer>
@@ -480,19 +472,11 @@ export default function BenchmarkPanel() {
                         { percentile: 'P99', latency: selectedResults.p99_latency_ms },
                       ]}
                     >
-                      <CartesianGrid stroke="rgba(116,160,188,.13)" vertical={false} />
-                      <XAxis dataKey="percentile" tick={{ fill: '#718da3', fontSize: 9 }} />
-                      <YAxis tick={{ fill: '#718da3', fontSize: 9 }} unit=" ms" />
-                      <Tooltip
-                        contentStyle={{
-                          background: '#0b1c2c',
-                          border: '1px solid rgba(49,216,242,.25)',
-                          borderRadius: 8,
-                          color: '#e3f6ff',
-                          fontSize: 11,
-                        }}
-                      />
-                      <Bar dataKey="latency" name="Latency (ms)" fill="#a995ff" />
+                      <CartesianGrid stroke="var(--border)" vertical={false} />
+                      <XAxis dataKey="percentile" tick={{ fill: 'var(--text-secondary)', fontSize: 9 }} />
+                      <YAxis tick={{ fill: 'var(--text-secondary)', fontSize: 9 }} unit=" ms" />
+                      <Tooltip />
+                      <Bar dataKey="latency" name="Latency (ms)" fill="var(--blue)" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
